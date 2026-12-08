@@ -1766,6 +1766,7 @@ RESUME_TEXTS = {
         "history_title": "Riwayat Profesional",
         "org_title": "Organisasi",
         "achieve_title": "Penghargaan & Sertifikasi",
+        "download_cv": "Unduh CV (PDF)",
         "meta_title": "Resume Daniel Setiawan | General Manager Percetakan Surya Abadi Printing, Pengembang Web Independen, dan Digital Enthusiast",
         "meta_desc": "Riwayat hidup dan pengalaman profesional Daniel Setiawan sebagai General Manager Surya Abadi Printing dan Frontend Developer. Spesialisasi manajemen cetak stiker & analisis data bisnis.",
         "current_lang": "id",
@@ -1779,11 +1780,67 @@ RESUME_TEXTS = {
         "history_title": "Professional Experience",
         "org_title": "Organizations",
         "achieve_title": "Awards & Certifications",
+        "download_cv": "Download CV (PDF)",
         "meta_title": "Daniel Setiawan's Resume | General Manager of Surya Abadi Printing, Independent Web Developer, and Digital Enthusiast",
         "meta_desc": "Professional resume of Daniel Setiawan, General Manager at Surya Abadi Printing. Detailed history in operations management, data analytics, and modern web engineering.",
         "current_lang": "en",
         "switch_lang_code": "id",
     },
+}
+
+IMPACT_METRICS = {
+    "id": [
+        {"value": "10+ Thn", "label": "Industri & Operasional"},
+        {"value": "Rp 2M+", "label": "Anggaran / Tahun"},
+        {"value": "98%", "label": "On-Time Delivery"},
+        {"value": "30+", "label": "Proyek Web & AI"},
+    ],
+    "en": [
+        {"value": "10+ Yrs", "label": "Printing & Ops"},
+        {"value": "Rp 2B+", "label": "Annual Budget"},
+        {"value": "98%", "label": "On-Time Delivery"},
+        {"value": "30+", "label": "Web & AI Projects"},
+    ],
+}
+
+PERSON_JSONLD = {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Daniel Setiawan",
+    "url": "https://www.danielsetiawan.com/",
+    "image": "https://www.danielsetiawan.com/static/images/profile-photo-daniel-setiawan.jpg",
+    "jobTitle": "General Manager",
+    "worksFor": {
+        "@type": "Organization",
+        "name": "Surya Abadi Printing",
+        "url": "https://suryaabadiprinting.com",
+    },
+    "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Jakarta",
+        "addressCountry": "ID",
+    },
+    "knowsAbout": [
+        "Operations Management",
+        "Static Vinyl Sticker Printing",
+        "Data Analytics",
+        "Web Development",
+        "Python",
+        "AI Applications",
+    ],
+    "sameAs": [
+        "https://linkedin.com/in/danielsetiawan22",
+        "https://github.com/scarlet-azure",
+        "https://instagram.com/_danielstwn",
+        "https://facebook.com/danielsetiawan22",
+    ],
+}
+
+CONTACT_CATEGORIES = {
+    "general": {"id": "Diskusi Umum / Peluang Karir", "en": "General Inquiry / Career Opportunity", "prefix": ""},
+    "tech": {"id": "Proyek Web Development & AI", "en": "Web Development & AI Project", "prefix": "[Web/AI] "},
+    "mentoring": {"id": "Mentoring Data Analytics / Speaking", "en": "Data Analytics Mentoring / Speaking", "prefix": "[Mentoring] "},
+    "printing": {"id": "Penawaran Cetak Stiker / Kemasan (Surya Abadi Printing)", "en": "Sticker / Packaging Print Inquiry (Surya Abadi Printing)", "prefix": "[Surya Abadi Printing] "},
 }
 
 CONTACT_TEXTS = {
@@ -1792,10 +1849,14 @@ CONTACT_TEXTS = {
         "meta_desc": "Kirimkan penawaran proyek, diskusi bisnis, atau peluang kerja langsung kepada Daniel Setiawan melalui formulir kontak resmi di sini.",
         "title": "Hubungi Saya",
         "subtitle": "Kirimkan pesan, pertanyaan, atau peluang kolaborasi bisnis Anda di sini.",
+        "label_category": "Kategori Kebutuhan",
         "label_name": "Nama Lengkap",
         "label_email": "Alamat Email",
         "label_subject": "Subjek / Perihal",
         "label_message": "Isi Pesan",
+        "printing_hint_title": "Butuh Penawaran Cepat Cetak Stiker / Kemasan?",
+        "printing_hint_body": "Anda tetap bisa mengirim pesan lewat formulir di bawah, atau langsung kunjungi profil resmi perusahaan kami di Surya Abadi Printing.",
+        "printing_hint_cta": "Kunjungi suryaabadiprinting.com",
         "btn_send": "Kirim Pesan",
         "btn_sending": "Mengirim...",
         "current_lang": "id",
@@ -1806,10 +1867,14 @@ CONTACT_TEXTS = {
         "meta_desc": "Send project inquiries, business discussions, or career opportunities directly to Daniel Setiawan via the official contact form here.",
         "title": "Get In Touch",
         "subtitle": "Send your messages, inquiries, or business collaboration opportunities here.",
+        "label_category": "Inquiry Category",
         "label_name": "Full Name",
         "label_email": "Email Address",
         "label_subject": "Subject",
         "label_message": "Message Content",
+        "printing_hint_title": "Looking for Static Vinyl Sticker or Packaging Printing?",
+        "printing_hint_body": "Feel free to submit your inquiry below, or visit our official company profile at Surya Abadi Printing.",
+        "printing_hint_cta": "Visit suryaabadiprinting.com",
         "btn_send": "Send Message",
         "btn_sending": "Sending...",
         "current_lang": "en",
@@ -1877,7 +1942,12 @@ def home():
             else "Penawaran proyek & kolaborasi bisnis",
         },
     ]
-    return render_template("index.html", user=profile_data)
+    return render_template(
+        "index.html",
+        user=profile_data,
+        metrics=IMPACT_METRICS[lang],
+        person_jsonld=PERSON_JSONLD,
+    )
 
 
 @app.route("/resume")
@@ -1903,6 +1973,8 @@ def resume_page():
         "resume.html",
         ui=ui,
         user=user_data,
+        metrics=IMPACT_METRICS[lang],
+        person_jsonld=PERSON_JSONLD,
         experiences=experiences,
         skills=skills,
         achievements=achievements_data,
@@ -1976,9 +2048,13 @@ def contact_page():
     if lang not in CONTACT_TEXTS:
         lang = "id"
     ui = CONTACT_TEXTS[lang].copy()
+    categories = [
+        {"key": key, "label": info[lang]} for key, info in CONTACT_CATEGORIES.items()
+    ]
     return render_template(
         "contact.html",
         ui=ui,
+        contact_categories=categories,
         turnstile_site_key=app.config["TURNSTILE_SITE_KEY"],
     )
 
@@ -1998,6 +2074,11 @@ def contact_submit():
         )
         return jsonify({"status": "error", "message": msg}), 429
 
+    category_key = (request.form.get("category") or "general").strip().lower()
+    if category_key not in CONTACT_CATEGORIES:
+        category_key = "general"
+    subject_prefix = CONTACT_CATEGORIES[category_key]["prefix"]
+
     name = clean_text(request.form.get("name"), max_len=100)
     email = clean_text(request.form.get("email"), max_len=100)
     subject = clean_text(request.form.get("subject"), max_len=150)
@@ -2015,6 +2096,9 @@ def contact_submit():
     if not all([name, email, subject, message]):
         msg = "Semua kolom wajib diisi." if lang == "id" else "All fields are required."
         return jsonify({"status": "error", "message": msg}), 400
+
+    if subject_prefix and not subject.startswith(subject_prefix):
+        subject = f"{subject_prefix}{subject}"[:150]
 
     if not EMAIL_REGEX.match(email):
         msg = "Format email tidak valid." if lang == "id" else "Invalid email format."

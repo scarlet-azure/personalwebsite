@@ -1,0 +1,32 @@
+services:
+  danielsetiawan-web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: danielsetiawan-web
+    restart: unless-stopped
+    # Sesuaikan APP_UID & APP_GID di .env dengan `id -u danielsetiawan` agar cocok dengan permission 600/700 CloudPanel
+    user: "${APP_UID:-999}:${APP_GID:-999}"
+    env_file:
+      - .env
+    environment:
+      - INSTANCE_DIR=/app/instance
+      - UPLOAD_DIR=/app/static/uploads
+      - SESSION_COOKIE_SECURE=true
+      - TRUSTED_PROXY_COUNT=1
+    ports:
+      # Bind hanya ke localhost VPS! Jangan pernah expose 0.0.0.0:8100 ke internet publik
+      - "127.0.0.1:8100:8100"
+    volumes:
+      - ./instance:/app/instance
+      - ./static/uploads:/app/static/uploads
+    security_opt:
+      - no-new-privileges:true
+    # Isolasi resource agar 1 website tidak bisa menghabiskan RAM 3 website lain di VPS
+    mem_limit: 192m
+    cpus: "0.50"
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"

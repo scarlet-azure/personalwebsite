@@ -46,6 +46,7 @@
 </head>
 
 <body class="bg-[#0b0f19] text-slate-100 min-h-screen font-sans m-0 p-0 transition-colors duration-300">
+    <a href="#main-content" class="skip-link">{{ 'Langsung ke konten utama' if ui.current_lang == 'id' else 'Skip to main content' }}</a>
 
     <div class="w-full min-h-screen flex flex-col md:flex-row">
 
@@ -81,7 +82,7 @@
         </nav>
 
         <!-- ================= UTAMA / KONTEN CONTACT FORM ================= -->
-        <main class="theme-main-content flex-1 p-5 sm:p-8 md:p-12 bg-[#0b0f19] min-h-screen min-w-0 transition-all">
+        <main id="main-content" class="theme-main-content flex-1 p-5 sm:p-8 md:p-12 bg-[#0b0f19] min-h-screen min-w-0 transition-all">
             <div class="max-w-2xl mx-auto flex flex-col justify-between h-full w-full">
 
                 <div class="w-full">
@@ -118,6 +119,28 @@
                     <div class="theme-bento-box bg-[#0d1321]/30 rounded-2xl p-5 md:p-6 border border-slate-800/60 w-full shadow-sm">
                         <form id="contact-form" onsubmit="submitForm(event)" class="space-y-5 w-full font-sans text-sm">
                             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                            <div>
+                                <label for="contact-category" class="block text-xs font-mono text-slate-300 mb-1.5 uppercase font-bold">{{ ui.label_category }}</label>
+                                <select id="contact-category" name="category" onchange="handleCategoryChange(this.value)"
+                                        class="w-full bg-[#0b0f19]/60 border border-slate-700 rounded-xl px-4 py-2.5 text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 font-sans text-sm transition-colors">
+                                    {% for cat in contact_categories %}
+                                    <option value="{{ cat.key }}">{{ cat.label }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <!-- CALLOUT KONTEKSTUAL CROSS-SELL SURYA ABADI PRINTING -->
+                            <div id="printing-callout" class="theme-callout-box hidden rounded-xl bg-indigo-500/10 border border-indigo-500/30 p-4 text-xs leading-relaxed text-slate-200">
+                                <p class="font-display font-bold text-indigo-400 mb-1">{{ ui.printing_hint_title }}</p>
+                                <p class="mb-2.5">{{ ui.printing_hint_body }}</p>
+                                <a href="https://suryaabadiprinting.com" target="_blank" rel="noopener noreferrer"
+                                   class="inline-flex items-center gap-1.5 font-mono font-bold text-indigo-400 hover:underline">
+                                    <span>{{ ui.printing_hint_cta }}</span>
+                                    <i class="fas fa-external-link-alt text-[10px]" aria-hidden="true"></i>
+                                </a>
+                            </div>
+
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div>
                                     <label for="contact-name" class="block text-xs font-mono text-slate-300 mb-1.5 uppercase font-bold">{{ ui.label_name }}</label>
@@ -176,6 +199,7 @@
         <i class="fas fa-arrow-up text-sm group-hover:-translate-y-0.5 transition-transform" aria-hidden="true"></i>
     </button>
 
+    <script src="{{ url_for('static', filename='js/theme.js') }}" defer></script>
     <script>
         const CSRF_TOKEN = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
 
@@ -186,25 +210,18 @@
                 widget.setAttribute('data-theme', theme);
             }
         }
+        window.onThemeChanged = syncTurnstileTheme;
         syncTurnstileTheme();
 
-        function updateIcon() {
-            const icon = document.getElementById('theme-icon');
-            if (document.documentElement.getAttribute('data-theme') === 'light') {
-                icon.className = 'fas fa-sun text-xs text-amber-500';
+        function handleCategoryChange(val) {
+            const callout = document.getElementById('printing-callout');
+            if (!callout) return;
+            if (val === 'printing') {
+                callout.classList.remove('hidden');
             } else {
-                icon.className = 'fas fa-moon text-xs';
+                callout.classList.add('hidden');
             }
         }
-        function toggleTheme() {
-            const currentTheme = document.documentElement.getAttribute('data-theme');
-            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
-            document.documentElement.setAttribute('data-theme', newTheme);
-            localStorage.setItem('theme', newTheme);
-            updateIcon();
-            syncTurnstileTheme();
-        }
-        updateIcon();
 
         function submitForm(event) {
             event.preventDefault();
@@ -231,6 +248,7 @@
                     statusDiv.classList.add('bg-emerald-500/10', 'text-emerald-400');
                     statusDiv.textContent = res.body.message;
                     form.reset();
+                    handleCategoryChange('general');
                     if (typeof turnstile !== 'undefined') {
                         turnstile.reset();
                     }
@@ -248,21 +266,6 @@
                 submitBtn.disabled = false;
                 submitBtn.innerHTML = `<span>{{ ui.btn_send }}</span><i class="fas fa-paper-plane text-xs" aria-hidden="true"></i>`;
             });
-        }
-
-        const backToTopBtn = document.getElementById('back-to-top');
-        window.addEventListener('scroll', () => {
-            if (window.scrollY > 300) {
-                backToTopBtn.classList.remove('opacity-0', 'translate-y-10', 'pointer-events-none');
-                backToTopBtn.classList.add('opacity-100', 'translate-y-0', 'pointer-events-auto');
-            } else {
-                backToTopBtn.classList.remove('opacity-100', 'translate-y-0', 'pointer-events-auto');
-                backToTopBtn.classList.add('opacity-0', 'translate-y-10', 'pointer-events-none');
-            }
-        });
-
-        function scrollToTop() {
-            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
     </script>
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>

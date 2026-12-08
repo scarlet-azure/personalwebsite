@@ -27,14 +27,18 @@
     <link rel="alternate" hreflang="en" href="{{ request.base_url }}?lang=en" />
     <link rel="alternate" hreflang="x-default" href="{{ request.base_url }}?lang=id" />
 
+    <!-- JSON-LD STRUCTURED DATA (SEO PERSON SCHEMA) -->
+    <script type="application/ld+json">{{ person_jsonld | tojson }}</script>
+
     <script>
         const savedTheme = localStorage.getItem('theme') || 'dark';
         document.documentElement.setAttribute('data-theme', savedTheme);
     </script>
 </head>
 <body class="bg-[#0b0f19] text-slate-100 flex items-center justify-center min-h-screen p-4 transition-colors duration-300">
+    <a href="#main-content" class="skip-link">{{ 'Langsung ke konten utama' if user.current_lang == 'id' else 'Skip to main content' }}</a>
 
-    <main class="theme-card max-w-md w-full bg-slate-800/60 rounded-2xl shadow-xl p-8 text-center border border-slate-700/50 relative flex flex-col justify-between items-center backdrop-blur-md min-h-[580px] transition-all duration-300">
+    <main id="main-content" class="theme-card max-w-md w-full bg-slate-800/60 rounded-2xl shadow-xl p-8 text-center border border-slate-700/50 relative flex flex-col justify-between items-center backdrop-blur-md min-h-[580px] transition-all duration-300">
 
         <div class="w-full flex flex-col items-center">
 
@@ -78,7 +82,17 @@
             <!-- TIPOGRAFI -->
             <h1 class="theme-text-main text-2xl font-bold tracking-tight mb-1 text-white w-full transition-colors">{{ user.name }}</h1>
             <p class="theme-text-role text-indigo-400 font-semibold text-sm mb-3 w-full transition-colors">{{ user.title }}</p>
-            <p class="theme-text-sub text-slate-300 text-sm leading-relaxed mb-6 w-full transition-colors">{{ user.bio }}</p>
+            <p class="theme-text-sub text-slate-300 text-sm leading-relaxed mb-5 w-full transition-colors">{{ user.bio }}</p>
+
+            <!-- IMPACT METRICS STRIP -->
+            <div class="grid grid-cols-2 gap-2.5 w-full mb-6" aria-label="{{ 'Ringkasan Dampak Profesional' if user.current_lang == 'id' else 'Professional Impact Highlights' }}">
+                {% for item in metrics %}
+                <div class="theme-metric-box rounded-xl bg-slate-900/50 border border-slate-700/40 px-3 py-2.5 text-center transition-colors">
+                    <div class="theme-metric-val font-mono text-sm font-extrabold text-indigo-400">{{ item.value }}</div>
+                    <div class="theme-metric-lbl text-[11px] text-slate-400 mt-0.5 leading-tight">{{ item.label }}</div>
+                </div>
+                {% endfor %}
+            </div>
 
             <!-- TAUTAN UTAMA -->
             <nav aria-label="Tautan Utama" class="space-y-3.5 w-full text-sm text-left">
@@ -130,23 +144,6 @@
         </footer>
     </main>
 
-    <script>
-        function updateIcon() {
-            const icon = document.getElementById('theme-icon');
-            if (document.documentElement.getAttribute('data-theme') === 'light') {
-                icon.className = 'fas fa-sun text-xs text-amber-500';
-            } else {
-                icon.className = 'fas fa-moon text-xs';
-            }
-        }
-        function toggleTheme() {
-            const currentTheme = document.documentElement.getAttribute('data-theme');
-            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
-            document.documentElement.setAttribute('data-theme', newTheme);
-            localStorage.setItem('theme', newTheme);
-            updateIcon();
-        }
-        updateIcon();
-    </script>
+    <script src="{{ url_for('static', filename='js/theme.js') }}" defer></script>
 </body>
 </html>

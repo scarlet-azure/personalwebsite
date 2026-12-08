@@ -173,14 +173,15 @@ html[data-theme="light"] .theme-thumb-bg {
 }
 
 /* --------------------------------------------------------------------------
-   C. FORM INPUTS & LABELS (CONTACT PAGE) DI LIGHT MODE
+   C. FORM INPUTS, SELECTS & LABELS (CONTACT PAGE) DI LIGHT MODE
    -------------------------------------------------------------------------- */
 html[data-theme="light"] main label {
     color: #334155 !important;
 }
 
 html[data-theme="light"] main input,
-html[data-theme="light"] main textarea {
+html[data-theme="light"] main textarea,
+html[data-theme="light"] main select {
     color: #0f172a !important;
     background-color: #f8fafc !important;
     border-color: #cbd5e1 !important;
@@ -189,6 +190,44 @@ html[data-theme="light"] main textarea {
 html[data-theme="light"] main input::placeholder,
 html[data-theme="light"] main textarea::placeholder {
     color: #64748b !important;
+}
+
+/* Impact Metrics Strip & Contextual Callout di Light Mode */
+html[data-theme="light"] .theme-metric-box {
+    background-color: #f8fafc !important;
+    border-color: #e2e8f0 !important;
+}
+
+html[data-theme="light"] .theme-metric-val {
+    color: #4338ca !important;
+}
+
+html[data-theme="light"] .theme-metric-lbl {
+    color: #475569 !important;
+}
+
+html[data-theme="light"] .theme-callout-box {
+    background-color: #eef2ff !important;
+    border-color: #c7d2fe !important;
+    color: #1e293b !important;
+}
+
+/* Skip-to-content accessibility link */
+.skip-link {
+    position: absolute;
+    left: -9999px;
+    top: 0;
+    z-index: 100;
+    padding: 0.75rem 1.25rem;
+    background: #4f46e5;
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 0.75rem;
+    border-radius: 0 0 0.75rem 0;
+}
+
+.skip-link:focus {
+    left: 0;
 }
 
 /* --------------------------------------------------------------------------
@@ -211,4 +250,92 @@ html[data-theme="light"] .theme-primary-cta,
 html[data-theme="light"] .theme-primary-cta span,
 html[data-theme="light"] .theme-primary-cta p {
     color: #ffffff !important;
+}
+
+/* ==========================================================================
+   E. PRINT-READY CV / RESUME STYLESHEET (@media print - A4 Clean Export)
+   ========================================================================== */
+@media print {
+    @page {
+        size: A4;
+        margin: 12mm 14mm;
+    }
+
+    html,
+    body,
+    .theme-main-content {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        min-height: auto !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+
+    nav,
+    .no-print,
+    #back-to-top,
+    .skip-link {
+        display: none !important;
+    }
+
+    main {
+        width: 100% !important;
+        max-width: 100% !important;
+        padding: 0 !important;
+    }
+
+    main h1,
+    main h2,
+    main h3,
+    main h4,
+    .theme-skill-name {
+        color: #0f172a !important;
+    }
+
+    main p,
+    main span,
+    main a {
+        color: #1e293b !important;
+    }
+
+    .theme-title-sub,
+    .theme-metric-val {
+        color: #3730a3 !important;
+    }
+
+    .theme-bento-box,
+    .theme-metric-box {
+        background: #ffffff !important;
+        border: 1px solid #cbd5e1 !important;
+        box-shadow: none !important;
+    }
+
+    .theme-border-divider {
+        border-color: #cbd5e1 !important;
+    }
+
+    .theme-badge,
+    .theme-badge-period {
+        background: #f1f5f9 !important;
+        color: #0f172a !important;
+        border: 1px solid #cbd5e1 !important;
+    }
+
+    .theme-progress-track {
+        background: #e2e8f0 !important;
+    }
+
+    .theme-timeline-node {
+        background: #ffffff !important;
+        border-color: #4f46e5 !important;
+    }
+
+    article,
+    section,
+    .theme-bento-box {
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
 }

@@ -683,6 +683,94 @@ class PortfolioSecurityAndQATestCase(unittest.TestCase):
         with self.app.app_context():
             self.assertEqual(web_app.PageView.query.count(), 1)
 
+    # ==================== 7. P0/P1 PRODUCT, SEO, PRINT CV, & DEPLOY ASSETS ====================
+    def test_p0_p1_features_seo_metrics_print_and_contact_routing(self):
+        import json
+
+        # JSON-LD & Impact Metrics di Homepage & Resume (ID & EN)
+        for path in ["/", "/resume"]:
+            html_id = self.client.get(path).data.decode("utf-8")
+            m = re.search(r'<script type="application/ld\+json">(.*?)</script>', html_id, re.S)
+            self.assertIsNotNone(m, f"JSON-LD missing on {path}")
+            ld = json.loads(m.group(1))
+            self.assertEqual(ld["@type"], "Person")
+            self.assertEqual(ld["name"], "Daniel Setiawan")
+            self.assertEqual(ld["worksFor"]["name"], "Surya Abadi Printing")
+            self.assertIn("10+ Thn", html_id)
+            self.assertIn("Rp 2M+", html_id)
+            self.assertIn("/static/js/theme.js", html_id)
+            self.assertIn("skip-link", html_id)
+
+            html_en = self.client.get(f"{path}?lang=en").data.decode("utf-8")
+            self.assertIn("10+ Yrs", html_en)
+            self.assertIn("Rp 2B+", html_en)
+
+        # Resume memiliki tombol Download CV PDF & mode.css memiliki @media print
+        resume_html = self.client.get("/resume").data.decode("utf-8")
+        self.assertIn("window.print()", resume_html)
+        css_resp = self.client.get("/static/css/mode.css")
+        self.assertEqual(css_resp.status_code, 200)
+        self.assertIn(b"@media print", css_resp.data)
+        self.assertEqual(self.client.get("/static/js/theme.js").status_code, 200)
+
+        # Contact category routing + sanitasi kategori tidak valid
+        contact_page = self.client.get("/contact")
+        csrf = self._extract_csrf(contact_page.data)
+        self.assertIn(b"suryaabadiprinting.com", contact_page.data)
+
+        with patch("app.send_email_notification", return_value=True):
+            r_print = self.client.post(
+                "/contact/submit",
+                headers={"X-CSRFToken": csrf},
+                data={
+                    "category": "printing",
+                    "name": "Budi",
+                    "email": "budi@example.com",
+                    "subject": "Order Stiker Vinyl 5000 pcs",
+                    "message": "Mohon penawaran harga.",
+                },
+            )
+            self.assertEqual(r_print.status_code, 200)
+
+            r_bad_cat = self.client.post(
+                "/contact/submit",
+                headers={"X-CSRFToken": csrf},
+                data={
+                    "category": "<script>evil</script>",
+                    "name": "Ani",
+                    "email": "ani@example.com",
+                    "subject": "Halo",
+                    "message": "Tes kategori invalid",
+                },
+            )
+            self.assertEqual(r_bad_cat.status_code, 200)
+
+        with self.app.app_context():
+            msgs = web_app.ContactMessage.query.order_by(web_app.ContactMessage.id.asc()).all()
+            self.assertEqual(msgs[0].subject, "[Surya Abadi Printing] Order Stiker Vinyl 5000 pcs")
+            self.assertEqual(msgs[1].subject, "Halo")
+
+        # Cek keberadaan & konfigurasi aman Dockerfile, docker-compose.yml, dan template Nginx
+        repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        with open(os.path.join(repo_root, "Dockerfile"), "r", encoding="utf-8") as fh:
+            dockerfile = fh.read()
+        self.assertIn("USER appuser", dockerfile)
+        self.assertIn("HEALTHCHECK", dockerfile)
+
+        with open(os.path.join(repo_root, "docker-compose.yml"), "r", encoding="utf-8") as fh:
+            compose = fh.read()
+        self.assertIn("127.0.0.1:8100:8100", compose)
+        self.assertIn("mem_limit:", compose)
+
+        with open(
+            os.path.join(repo_root, "deploy", "nginx-danielsetiawan-cloudpanel.conf"),
+            "r",
+            encoding="utf-8",
+        ) as fh:
+            nginx_conf = fh.read()
+        self.assertIn("server_name danielsetiawan.com www.danielsetiawan.com;", nginx_conf)
+        self.assertIn("location ~ /\\.(?!well-known)", nginx_conf)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
