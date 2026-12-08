@@ -15,6 +15,7 @@ import requests
 from dotenv import load_dotenv
 from flask import (
     Flask,
+    Response,
     abort,
     flash,
     jsonify,
@@ -24,6 +25,7 @@ from flask import (
     session,
     url_for,
 )
+from markupsafe import Markup, escape
 from flask_login import (
     LoginManager,
     UserMixin,
@@ -123,6 +125,7 @@ app.config["GEOLOCATION_ENABLED"] = os.getenv("GEOLOCATION_ENABLED", "true").str
     "true",
     "yes",
 }
+app.config["BOOKING_URL"] = (os.getenv("BOOKING_URL") or "").strip()
 
 db = SQLAlchemy(app)
 
@@ -137,7 +140,7 @@ ALLOWED_MIME_TYPES = {
 }
 ALLOWED_ACHIEVEMENT_TYPES = {"org", "award", "pub", "cert"}
 ALLOWED_CLICK_BUTTONS = {"facebook", "instagram", "github", "email", "linkedin"}
-ALLOWED_PUBLIC_PATHS = {"/", "/resume", "/showcase", "/contact"}
+ALLOWED_PUBLIC_PATHS = {"/", "/resume", "/showcase", "/notes", "/contact"}
 
 # Dummy hash untuk mencegah timing attack enumerasi username saat login
 DUMMY_PASSWORD_HASH = generate_password_hash("dummy-timing-guard-password-never-used")
@@ -171,6 +174,109 @@ def clean_text(value, max_len=None, allow_newlines=False):
     if max_len is not None and len(text) > max_len:
         return None
     return text
+
+
+def slugify(text, fallback="item"):
+    raw = re.sub(r"[^a-z0-9]+", "-", (text or "").lower()).strip("-")
+    return (raw[:80] or fallback)
+
+
+def estimate_reading_time(text):
+    words = len(re.findall(r"\w+", text or ""))
+    return max(1, round(words / 200))
+
+
+def render_safe_markdown(md_text):
+    """Konversi Markdown sederhana ke HTML aman (100% HTML-escaped dulu, anti XSS)."""
+    if not md_text:
+        return Markup("")
+
+    lines = str(md_text).replace("\r\n", "\n").split("\n")
+    html_parts = []
+    in_code = False
+    code_lines = []
+    in_list = False
+    para_lines = []
+
+    def flush_paragraph():
+        nonlocal para_lines
+        if para_lines:
+            joined = "<br>".join(format_inline_md(line) for line in para_lines)
+            html_parts.append(f'<p class="theme-text-body text-slate-300 text-sm leading-relaxed mb-4">{joined}</p>')
+            para_lines = []
+
+    def flush_list():
+        nonlocal in_list
+        if in_list:
+            html_parts.append("</ul>")
+            in_list = False
+
+    def format_inline_md(raw_line):
+        escaped = str(escape(raw_line))
+        escaped = re.sub(
+            r"`([^`]+)`",
+            r'<code class="px-1.5 py-0.5 rounded bg-slate-800/80 text-indigo-300 font-mono text-xs">\1</code>',
+            escaped,
+        )
+        escaped = re.sub(r"\*\*([^*]+)\*\*", r'<strong class="font-semibold text-white">\1</strong>', escaped)
+        escaped = re.sub(r"\*([^*]+)\*", r"<em>\1</em>", escaped)
+        return escaped
+
+    for line in lines:
+        stripped = line.strip()
+        if stripped.startswith("```"):
+            flush_paragraph()
+            flush_list()
+            if in_code:
+                code_html = str(escape("\n".join(code_lines)))
+                html_parts.append(
+                    f'<pre class="overflow-x-auto rounded-xl bg-slate-950 border border-slate-800 p-4 mb-5 text-xs font-mono text-emerald-300"><code>{code_html}</code></pre>'
+                )
+                code_lines = []
+                in_code = False
+            else:
+                in_code = True
+            continue
+
+        if in_code:
+            code_lines.append(line)
+            continue
+
+        if not stripped:
+            flush_paragraph()
+            flush_list()
+            continue
+
+        if stripped.startswith("### "):
+            flush_paragraph()
+            flush_list()
+            html_parts.append(
+                f'<h3 class="font-display text-base font-bold text-white mt-6 mb-2">{format_inline_md(stripped[4:])}</h3>'
+            )
+        elif stripped.startswith("## "):
+            flush_paragraph()
+            flush_list()
+            html_parts.append(
+                f'<h2 class="font-display text-lg font-extrabold text-white mt-7 mb-3">{format_inline_md(stripped[3:])}</h2>'
+            )
+        elif stripped.startswith(("- ", "* ")):
+            flush_paragraph()
+            if not in_list:
+                html_parts.append('<ul class="list-disc pl-5 space-y-1.5 mb-4 text-sm text-slate-300 theme-text-body">')
+                in_list = True
+            html_parts.append(f"<li>{format_inline_md(stripped[2:])}</li>")
+        else:
+            flush_list()
+            para_lines.append(stripped)
+
+    if in_code and code_lines:
+        code_html = str(escape("\n".join(code_lines)))
+        html_parts.append(
+            f'<pre class="overflow-x-auto rounded-xl bg-slate-950 border border-slate-800 p-4 mb-5 text-xs font-mono text-emerald-300"><code>{code_html}</code></pre>'
+        )
+    flush_paragraph()
+    flush_list()
+    return Markup("\n".join(html_parts))
 
 
 def sanitize_http_url(url_value, max_len=200):
@@ -356,6 +462,21 @@ class Achievement(db.Model):
     subtext_en = db.Column(db.String(200), nullable=False)
 
 
+class NotePost(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    slug = db.Column(db.String(120), unique=True, nullable=False, index=True)
+    category = db.Column(db.String(50), nullable=False, default="Engineering")
+    title_id = db.Column(db.String(160), nullable=False)
+    title_en = db.Column(db.String(160), nullable=False)
+    summary_id = db.Column(db.String(320), nullable=False)
+    summary_en = db.Column(db.String(320), nullable=False)
+    content_id = db.Column(db.Text, nullable=False)
+    content_en = db.Column(db.Text, nullable=False)
+    is_published = db.Column(db.Boolean, default=True, nullable=False)
+    created_at = db.Column(db.DateTime, nullable=False, default=jakarta_now)
+    updated_at = db.Column(db.DateTime, nullable=False, default=jakarta_now, onupdate=jakarta_now)
+
+
 # =========================================================================
 # DATABASE TERPISAH (admin.db & contact.db)
 # =========================================================================
@@ -419,6 +540,7 @@ class ProductionGallery(db.Model):
 class WebProject(db.Model):
     __bind_key__ = "showcase_db"
     id = db.Column(db.Integer, primary_key=True)
+    slug = db.Column(db.String(120), nullable=True, index=True)
     title = db.Column(db.String(100), nullable=False)
     category = db.Column(db.String(50), default="Web App")
     is_featured = db.Column(db.Boolean, default=False)
@@ -426,8 +548,27 @@ class WebProject(db.Model):
     tech_stack = db.Column(db.String(200), nullable=False)
     challenge_id = db.Column(db.Text, nullable=False)
     challenge_en = db.Column(db.Text, nullable=False)
+    solution_id = db.Column(db.Text, nullable=True)
+    solution_en = db.Column(db.Text, nullable=True)
+    impact_id = db.Column(db.Text, nullable=True)
+    impact_en = db.Column(db.Text, nullable=True)
     live_url = db.Column(db.String(200), nullable=True)
     github_url = db.Column(db.String(200), nullable=True)
+
+
+def generate_unique_slug(model_cls, base_text, exclude_id=None):
+    base = slugify(base_text, fallback="item")
+    candidate = base
+    suffix = 2
+    with db.session.no_autoflush:
+        while True:
+            q = model_cls.query.filter_by(slug=candidate)
+            if exclude_id is not None:
+                q = q.filter(model_cls.id != exclude_id)
+            if not q.first():
+                return candidate
+            candidate = f"{base[:100]}-{suffix}"
+            suffix += 1
 
 
 def run_startup_migrations():
@@ -444,14 +585,37 @@ def run_startup_migrations():
             cursor = conn.cursor()
             cursor.execute("PRAGMA table_info(web_project)")
             columns = [col[1] for col in cursor.fetchall()]
-            if columns and "category" not in columns:
-                cursor.execute("ALTER TABLE web_project ADD COLUMN category VARCHAR(50) DEFAULT 'Web App'")
-            if columns and "is_featured" not in columns:
-                cursor.execute("ALTER TABLE web_project ADD COLUMN is_featured BOOLEAN DEFAULT 0")
+            if columns:
+                new_cols = [
+                    ("category", "VARCHAR(50) DEFAULT 'Web App'"),
+                    ("is_featured", "BOOLEAN DEFAULT 0"),
+                    ("slug", "VARCHAR(120)"),
+                    ("solution_id", "TEXT"),
+                    ("solution_en", "TEXT"),
+                    ("impact_id", "TEXT"),
+                    ("impact_en", "TEXT"),
+                ]
+                for col_name, col_def in new_cols:
+                    if col_name not in columns:
+                        cursor.execute(f"ALTER TABLE web_project ADD COLUMN {col_name} {col_def}")
+                cursor.execute("CREATE INDEX IF NOT EXISTS idx_webproject_slug ON web_project (slug)")
             conn.commit()
             conn.close()
     except Exception as exc:
         app.logger.warning("Migrasi showcase.db dilewati: %s", exc)
+
+    # Backfill slug unik untuk proyek lama yang belum punya slug
+    try:
+        missing_slug_projects = WebProject.query.filter(
+            (WebProject.slug.is_(None)) | (WebProject.slug == "")
+        ).all()
+        if missing_slug_projects:
+            for proj in missing_slug_projects:
+                proj.slug = generate_unique_slug(WebProject, proj.title, exclude_id=proj.id)
+            db.session.commit()
+    except Exception as exc:
+        db.session.rollback()
+        app.logger.warning("Backfill slug proyek dilewati: %s", exc)
 
     try:
         admin_db_path = os.path.join(INSTANCE_DIR, "admin.db")
@@ -1022,6 +1186,7 @@ def admin_dashboard():
 
     gallery_items = ProductionGallery.query.order_by(ProductionGallery.id.desc()).all()
     web_projects = WebProject.query.order_by(WebProject.id.desc()).all()
+    notes_list = NotePost.query.order_by(NotePost.created_at.desc()).all()
 
     return render_template(
         "admin_dashboard.html",
@@ -1038,6 +1203,113 @@ def admin_dashboard():
         achievements=achievements,
         gallery=gallery_items,
         projects=web_projects,
+        notes=notes_list,
+    )
+
+
+@app.route("/admin/export-json", methods=["GET"])
+@login_required
+def export_cms_json():
+    """Ekspor seluruh data konten CMS (tanpa hash password & IP pengunjung) dalam format JSON."""
+    import json
+
+    profile = ProfileSection.query.first()
+    payload = {
+        "exported_at": jakarta_now().isoformat(),
+        "site": "danielsetiawan.com",
+        "profile": {"bio_id": profile.bio_id, "bio_en": profile.bio_en} if profile else None,
+        "experiences": [
+            {
+                "id": e.id,
+                "company": e.company,
+                "title_id": e.title_id,
+                "title_en": e.title_en,
+                "start_date": e.start_date.isoformat() if e.start_date else None,
+                "end_date": e.end_date.isoformat() if e.end_date else None,
+                "description_id": e.description_id,
+                "description_en": e.description_en,
+                "tech_stack": e.tech_stack,
+            }
+            for e in Experience.query.order_by(Experience.start_date.desc()).all()
+        ],
+        "skills": [
+            {
+                "id": s.id,
+                "category": s.category,
+                "name_id": s.name_id,
+                "name_en": s.name_en,
+                "level_id": s.level_id,
+                "level_en": s.level_en,
+            }
+            for s in Skill.query.order_by(Skill.id.asc()).all()
+        ],
+        "achievements": [
+            {
+                "id": a.id,
+                "type": a.type,
+                "text_id": a.text_id,
+                "text_en": a.text_en,
+                "subtext_id": a.subtext_id,
+                "subtext_en": a.subtext_en,
+            }
+            for a in Achievement.query.order_by(Achievement.id.asc()).all()
+        ],
+        "web_projects": [
+            {
+                "id": p.id,
+                "slug": p.slug,
+                "title": p.title,
+                "category": p.category,
+                "is_featured": bool(p.is_featured),
+                "image_filename": p.image_filename,
+                "tech_stack": p.tech_stack,
+                "challenge_id": p.challenge_id,
+                "challenge_en": p.challenge_en,
+                "solution_id": p.solution_id,
+                "solution_en": p.solution_en,
+                "impact_id": p.impact_id,
+                "impact_en": p.impact_en,
+                "live_url": p.live_url,
+                "github_url": p.github_url,
+            }
+            for p in WebProject.query.order_by(WebProject.id.asc()).all()
+        ],
+        "production_gallery": [
+            {
+                "id": g.id,
+                "title_id": g.title_id,
+                "title_en": g.title_en,
+                "category_id": g.category_id,
+                "category_en": g.category_en,
+                "image_filename": g.image_filename,
+                "description_id": g.description_id,
+                "description_en": g.description_en,
+            }
+            for g in ProductionGallery.query.order_by(ProductionGallery.id.asc()).all()
+        ],
+        "notes": [
+            {
+                "id": n.id,
+                "slug": n.slug,
+                "category": n.category,
+                "title_id": n.title_id,
+                "title_en": n.title_en,
+                "summary_id": n.summary_id,
+                "summary_en": n.summary_en,
+                "content_id": n.content_id,
+                "content_en": n.content_en,
+                "is_published": bool(n.is_published),
+                "created_at": n.created_at.isoformat() if n.created_at else None,
+            }
+            for n in NotePost.query.order_by(NotePost.created_at.desc()).all()
+        ],
+    }
+
+    filename = f"danielsetiawan-cms-backup-{jakarta_now().strftime('%Y%m%d-%H%M')}.json"
+    return Response(
+        json.dumps(payload, indent=2, ensure_ascii=False),
+        mimetype="application/json; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
     )
 
 
@@ -1211,15 +1483,37 @@ def admin_get_data(type, id):
         return jsonify(
             {
                 "id": web.id,
+                "slug": web.slug or "",
                 "title": web.title,
                 "category": web.category or "Web App",
                 "is_featured": bool(web.is_featured),
                 "tech_stack": web.tech_stack,
                 "challenge_id": web.challenge_id,
                 "challenge_en": web.challenge_en,
+                "solution_id": web.solution_id or "",
+                "solution_en": web.solution_en or "",
+                "impact_id": web.impact_id or "",
+                "impact_en": web.impact_en or "",
                 "live_url": web.live_url or "",
                 "github_url": web.github_url or "",
                 "image_filename": web.image_filename,
+            }
+        )
+
+    if type == "note":
+        note = db.session.get(NotePost, id) or abort(404)
+        return jsonify(
+            {
+                "id": note.id,
+                "slug": note.slug,
+                "category": note.category,
+                "title_id": note.title_id,
+                "title_en": note.title_en,
+                "summary_id": note.summary_id,
+                "summary_en": note.summary_en,
+                "content_id": note.content_id,
+                "content_en": note.content_en,
+                "is_published": bool(note.is_published),
             }
         )
 
@@ -1532,6 +1826,10 @@ def save_web_project():
         tech_stack = clean_text(request.form.get("tech_stack"), max_len=200)
         challenge_id = clean_text(request.form.get("challenge_id"), max_len=3000, allow_newlines=True)
         challenge_en = clean_text(request.form.get("challenge_en"), max_len=3000, allow_newlines=True)
+        solution_id = clean_text(request.form.get("solution_id") or "", max_len=5000, allow_newlines=True)
+        solution_en = clean_text(request.form.get("solution_en") or "", max_len=5000, allow_newlines=True)
+        impact_id = clean_text(request.form.get("impact_id") or "", max_len=3000, allow_newlines=True)
+        impact_en = clean_text(request.form.get("impact_en") or "", max_len=3000, allow_newlines=True)
         live_url, live_err = sanitize_http_url(request.form.get("live_url"), max_len=200)
         github_url, gh_err = sanitize_http_url(request.form.get("github_url"), max_len=200)
 
@@ -1539,7 +1837,20 @@ def save_web_project():
             return jsonify({"status": "error", "message": f"URL Demo: {live_err}"}), 400
         if gh_err:
             return jsonify({"status": "error", "message": f"URL GitHub: {gh_err}"}), 400
-        if any(v is None for v in (title, category, tech_stack, challenge_id, challenge_en)):
+        if any(
+            v is None
+            for v in (
+                title,
+                category,
+                tech_stack,
+                challenge_id,
+                challenge_en,
+                solution_id,
+                solution_en,
+                impact_id,
+                impact_en,
+            )
+        ):
             return jsonify({"status": "error", "message": "Input melebihi panjang maksimal."}), 400
         if not all([title, tech_stack, challenge_id, challenge_en]):
             return jsonify({"status": "error", "message": "Semua kolom wajib diisi."}), 400
@@ -1555,12 +1866,18 @@ def save_web_project():
         elif not web_id:
             project.image_filename = "default_placeholder.png"
 
+        if not project.slug:
+            project.slug = generate_unique_slug(WebProject, title, exclude_id=project.id)
         project.title = title
         project.category = category or "Web App"
         project.is_featured = request.form.get("is_featured") in {"on", "true", "1"}
         project.tech_stack = tech_stack
         project.challenge_id = challenge_id
         project.challenge_en = challenge_en
+        project.solution_id = solution_id
+        project.solution_en = solution_en
+        project.impact_id = impact_id
+        project.impact_en = impact_en
         project.live_url = live_url
         project.github_url = github_url
 
@@ -1621,7 +1938,12 @@ def seed_starter_projects():
             },
         ]
         existing_titles = {p.title for p in WebProject.query.all()}
-        to_add = [WebProject(**spec) for spec in starter_specs if spec["title"] not in existing_titles]
+        to_add = []
+        for spec in starter_specs:
+            if spec["title"] not in existing_titles:
+                spec_copy = dict(spec)
+                spec_copy["slug"] = generate_unique_slug(WebProject, spec["title"])
+                to_add.append(WebProject(**spec_copy))
         if not to_add:
             return (
                 jsonify({"status": "success", "message": "Semua proyek starter sudah ada di database."}),
@@ -1711,6 +2033,78 @@ def delete_production(id):
         db.session.rollback()
         app.logger.exception("Gagal menghapus item produksi id=%s", id)
         return jsonify({"status": "error", "message": "Gagal menghapus data."}), 500
+
+
+@app.route("/admin/note/save", methods=["POST"])
+@login_required
+def save_note():
+    try:
+        note_id = (request.form.get("id") or "").strip()
+        if note_id:
+            try:
+                parsed_id = int(note_id)
+            except ValueError:
+                return jsonify({"status": "error", "message": "ID catatan tidak valid."}), 400
+            note = db.session.get(NotePost, parsed_id)
+            if not note:
+                return jsonify({"status": "error", "message": "Catatan tidak ditemukan."}), 404
+        else:
+            note = NotePost()
+            db.session.add(note)
+
+        category = clean_text(request.form.get("category") or "Engineering", max_len=50)
+        title_id = clean_text(request.form.get("title_id"), max_len=160)
+        title_en = clean_text(request.form.get("title_en"), max_len=160)
+        summary_id = clean_text(request.form.get("summary_id"), max_len=320)
+        summary_en = clean_text(request.form.get("summary_en"), max_len=320)
+        content_id = clean_text(request.form.get("content_id"), max_len=20000, allow_newlines=True)
+        content_en = clean_text(request.form.get("content_en"), max_len=20000, allow_newlines=True)
+        custom_slug = clean_text(request.form.get("slug") or "", max_len=120)
+
+        if any(
+            v is None
+            for v in (category, title_id, title_en, summary_id, summary_en, content_id, content_en, custom_slug)
+        ):
+            return jsonify({"status": "error", "message": "Input melebihi batas panjang maksimal."}), 400
+        if not all([category, title_id, title_en, summary_id, summary_en, content_id, content_en]):
+            return jsonify({"status": "error", "message": "Semua kolom artikel wajib diisi."}), 400
+
+        slug_source = custom_slug or title_en or title_id
+        note.slug = generate_unique_slug(NotePost, slug_source, exclude_id=note.id)
+        note.category = category
+        note.title_id = title_id
+        note.title_en = title_en
+        note.summary_id = summary_id
+        note.summary_en = summary_en
+        note.content_id = content_id
+        note.content_en = content_en
+        note.is_published = request.form.get("is_published") in {"on", "true", "1"}
+        note.updated_at = jakarta_now()
+
+        db.session.commit()
+        return jsonify({"status": "success", "message": "Artikel Notes berhasil disimpan!"}), 200
+    except HTTPException:
+        raise
+    except Exception:
+        db.session.rollback()
+        app.logger.exception("Gagal menyimpan artikel note.")
+        return jsonify({"status": "error", "message": "Gagal menyimpan artikel."}), 500
+
+
+@app.route("/admin/note/delete/<int:id>", methods=["POST"])
+@login_required
+def delete_note(id):
+    note = db.session.get(NotePost, id)
+    if not note:
+        return jsonify({"status": "error", "message": "Artikel tidak ditemukan."}), 404
+    try:
+        db.session.delete(note)
+        db.session.commit()
+        return jsonify({"status": "success", "message": "Artikel berhasil dihapus!"}), 200
+    except Exception:
+        db.session.rollback()
+        app.logger.exception("Gagal menghapus artikel id=%s", id)
+        return jsonify({"status": "error", "message": "Gagal menghapus artikel."}), 500
 
 
 @app.route("/admin/showcase/web/delete/<int:id>", methods=["POST"])
@@ -1898,6 +2292,7 @@ def home():
             profile_data["bio"] = db_bio
 
     web_count = WebProject.query.count()
+    notes_count = NotePost.query.filter_by(is_published=True).count()
 
     profile_data["links"] = [
         {
@@ -1920,6 +2315,17 @@ def home():
             "subtext": "AI tools, 3D web apps & print productions"
             if lang == "en"
             else "Aplikasi AI, web 3D interaktif & hasil cetak",
+        },
+        {
+            "name": "Engineering & Ops Notes" if lang == "en" else "Catatan & Artikel",
+            "url": f"/notes?lang={lang}",
+            "icon": "fas fa-feather-alt",
+            "is_internal": True,
+            "is_primary": False,
+            "badge": f"{notes_count} Posts" if notes_count > 0 else "Blog",
+            "subtext": "Insights on printing ops, data analytics & AI"
+            if lang == "en"
+            else "Tulisan seputar operasional, data analytics & AI",
         },
         {
             "name": "Check my GitHub" if lang == "en" else "Lihat GitHub Saya",
@@ -2042,6 +2448,188 @@ def showcase_page():
     )
 
 
+@app.route("/showcase/<string:slug>")
+def project_detail_page(slug):
+    lang = request.args.get("lang", "id")
+    if lang not in ("id", "en"):
+        lang = "id"
+
+    project = WebProject.query.filter_by(slug=slug).first()
+    if not project:
+        abort(404)
+
+    related = (
+        WebProject.query.filter(WebProject.id != project.id)
+        .order_by(WebProject.is_featured.desc(), WebProject.id.desc())
+        .limit(2)
+        .all()
+    )
+
+    ui = {
+        "id": {
+            "back": "Kembali ke Showcase",
+            "challenge_heading": "Tantangan & Latar Belakang",
+            "solution_heading": "Arsitektur & Pendekatan Solusi",
+            "impact_heading": "Dampak & Pelajaran Utama",
+            "stack_heading": "Teknologi yang Digunakan",
+            "btn_live": "Buka Aplikasi Live",
+            "btn_source": "Lihat Source Code",
+            "related_heading": "Proyek Lainnya",
+            "featured": "Unggulan",
+            "discuss_cta": "Tertarik membangun solusi serupa? Mari berdiskusi",
+        },
+        "en": {
+            "back": "Back to Showcase",
+            "challenge_heading": "Challenge & Context",
+            "solution_heading": "Architecture & Solution Approach",
+            "impact_heading": "Impact & Key Takeaways",
+            "stack_heading": "Technology Stack",
+            "btn_live": "Open Live App",
+            "btn_source": "View Source Code",
+            "related_heading": "More Projects",
+            "featured": "Featured",
+            "discuss_cta": "Interested in building something similar? Let's talk",
+        },
+    }[lang]
+
+    challenge_text = project.challenge_id if lang == "id" else project.challenge_en
+    solution_raw = project.solution_id if lang == "id" else project.solution_en
+    impact_raw = project.impact_id if lang == "id" else project.impact_en
+
+    software_jsonld = {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": project.title,
+        "applicationCategory": project.category or "WebApplication",
+        "description": challenge_text,
+        "author": {"@type": "Person", "name": "Daniel Setiawan", "url": "https://www.danielsetiawan.com/"},
+        "url": project.live_url or request.url,
+    }
+
+    return render_template(
+        "project_detail.html",
+        project=project,
+        related=related,
+        lang=lang,
+        ui=ui,
+        challenge_text=challenge_text,
+        solution_html=render_safe_markdown(solution_raw) if solution_raw else None,
+        impact_html=render_safe_markdown(impact_raw) if impact_raw else None,
+        software_jsonld=software_jsonld,
+    )
+
+
+@app.route("/notes")
+def notes_page():
+    lang = request.args.get("lang", "id")
+    if lang not in ("id", "en"):
+        lang = "id"
+
+    posts = (
+        NotePost.query.filter_by(is_published=True)
+        .order_by(NotePost.created_at.desc())
+        .all()
+    )
+    categories = sorted({p.category for p in posts if p.category})
+    enriched = [
+        {
+            "post": p,
+            "read_mins": estimate_reading_time(p.content_id if lang == "id" else p.content_en),
+        }
+        for p in posts
+    ]
+
+    ui = {
+        "id": {
+            "meta_title": "Catatan & Artikel | Daniel Setiawan",
+            "meta_desc": "Tulisan dan catatan praktis seputar manajemen operasional percetakan, data analytics, serta pengembangan aplikasi web & AI oleh Daniel Setiawan.",
+            "badge_top": "Catatan Engineering & Operasional",
+            "title": "Catatan & Artikel",
+            "subtitle": "Berbagi praktik nyata seputar efisiensi operasional percetakan, analisis data bisnis, dan eksperimen web/AI.",
+            "back": "Kembali ke Hub",
+            "tab_all": "Semua Topik",
+            "read_more": "Baca Selengkapnya",
+            "min_read": "menit baca",
+            "empty": "Belum ada artikel yang dipublikasikan. Segera hadir!",
+        },
+        "en": {
+            "meta_title": "Engineering & Ops Notes | Daniel Setiawan",
+            "meta_desc": "Practical articles and notes on printing operations, data analytics, and web/AI engineering by Daniel Setiawan.",
+            "badge_top": "Engineering & Operations Notes",
+            "title": "Notes & Articles",
+            "subtitle": "Sharing real-world lessons on printing operations efficiency, business data analytics, and web/AI experiments.",
+            "back": "Back to Hub",
+            "tab_all": "All Topics",
+            "read_more": "Read Article",
+            "min_read": "min read",
+            "empty": "No published articles yet. Stay tuned!",
+        },
+    }[lang]
+
+    return render_template(
+        "notes.html",
+        items=enriched,
+        categories=categories,
+        lang=lang,
+        ui=ui,
+    )
+
+
+@app.route("/notes/<string:slug>")
+def note_detail_page(slug):
+    lang = request.args.get("lang", "id")
+    if lang not in ("id", "en"):
+        lang = "id"
+
+    post = NotePost.query.filter_by(slug=slug, is_published=True).first()
+    if not post:
+        abort(404)
+
+    title = post.title_id if lang == "id" else post.title_en
+    summary = post.summary_id if lang == "id" else post.summary_en
+    raw_content = post.content_id if lang == "id" else post.content_en
+    content_html = render_safe_markdown(raw_content)
+    read_mins = estimate_reading_time(raw_content)
+
+    article_jsonld = {
+        "@context": "https://schema.org",
+        "@type": "BlogPosting",
+        "headline": title,
+        "description": summary,
+        "datePublished": post.created_at.isoformat() if post.created_at else "",
+        "dateModified": post.updated_at.isoformat() if post.updated_at else "",
+        "author": {"@type": "Person", "name": "Daniel Setiawan", "url": "https://www.danielsetiawan.com/"},
+        "mainEntityOfPage": request.url,
+    }
+
+    ui = {
+        "id": {
+            "back": "Kembali ke Catatan",
+            "min_read": "menit baca",
+            "discuss_cta": "Punya pertanyaan atau ingin berdiskusi tentang topik ini?",
+            "discuss_btn": "Hubungi Saya",
+        },
+        "en": {
+            "back": "Back to Notes",
+            "min_read": "min read",
+            "discuss_cta": "Have questions or want to discuss this topic?",
+            "discuss_btn": "Get in Touch",
+        },
+    }[lang]
+
+    return render_template(
+        "note_detail.html",
+        post=post,
+        title=title,
+        summary=summary,
+        content_html=content_html,
+        read_mins=read_mins,
+        article_jsonld=article_jsonld,
+        lang=lang,
+        ui=ui,
+    )
+
+
 @app.route("/contact", methods=["GET"])
 def contact_page():
     lang = request.args.get("lang", "id")
@@ -2051,10 +2639,14 @@ def contact_page():
     categories = [
         {"key": key, "label": info[lang]} for key, info in CONTACT_CATEGORIES.items()
     ]
+    booking_url, booking_err = sanitize_http_url(app.config.get("BOOKING_URL", ""), max_len=250)
+    if booking_err:
+        booking_url = ""
     return render_template(
         "contact.html",
         ui=ui,
         contact_categories=categories,
+        booking_url=booking_url,
         turnstile_site_key=app.config["TURNSTILE_SITE_KEY"],
     )
 
@@ -2181,26 +2773,27 @@ def robots():
 
 @app.route("/sitemap.xml")
 def sitemap():
-    xml = """<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-    <url>
-        <loc>https://www.danielsetiawan.com/</loc>
-        <priority>1.0</priority>
-    </url>
-    <url>
-        <loc>https://www.danielsetiawan.com/resume</loc>
-        <priority>0.8</priority>
-    </url>
-    <url>
-        <loc>https://www.danielsetiawan.com/showcase</loc>
-        <priority>0.8</priority>
-    </url>
-    <url>
-        <loc>https://www.danielsetiawan.com/contact</loc>
-        <priority>0.7</priority>
-    </url>
-</urlset>"""
-    return xml.strip(), 200, {"Content-Type": "application/xml; charset=utf-8"}
+    base = "https://www.danielsetiawan.com"
+    urls = [
+        (f"{base}/", "1.0"),
+        (f"{base}/resume", "0.8"),
+        (f"{base}/showcase", "0.8"),
+        (f"{base}/notes", "0.8"),
+        (f"{base}/contact", "0.7"),
+    ]
+    for proj in WebProject.query.order_by(WebProject.id.desc()).all():
+        if proj.slug:
+            urls.append((f"{base}/showcase/{proj.slug}", "0.7"))
+    for post in NotePost.query.filter_by(is_published=True).order_by(NotePost.created_at.desc()).all():
+        if post.slug:
+            urls.append((f"{base}/notes/{post.slug}", "0.7"))
+
+    entries = "\n".join(
+        f"    <url>\n        <loc>{escape(loc)}</loc>\n        <priority>{prio}</priority>\n    </url>"
+        for loc, prio in urls
+    )
+    xml = f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{entries}\n</urlset>'
+    return xml, 200, {"Content-Type": "application/xml; charset=utf-8"}
 
 
 # ================= CLI AMAN UNTUK RESET PASSWORD ADMIN DI VPS =================

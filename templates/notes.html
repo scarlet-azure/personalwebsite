@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ ui.meta_title }}</title>
+    <meta name="description" content="{{ ui.meta_desc }}">
+    <meta name="author" content="Daniel Setiawan">
+    <meta name="robots" content="index, follow">
+
+    <meta property="og:title" content="{{ ui.meta_title }}">
+    <meta property="og:description" content="{{ ui.meta_desc }}">
+    <meta property="og:image" content="{{ url_for('static', filename='images/profile-photo-daniel-setiawan.jpg', _external=True) }}">
+    <meta property="og:url" content="{{ request.url }}">
+    <meta property="og:type" content="website">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/theme">
+        @theme {
+            --font-sans: 'Inter', -apple-system, sans-serif;
+            --font-display: 'Plus Jakarta Sans', -apple-system, sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" href="{{ url_for('static', filename='images/favicon.png') }}" type="image/png">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/mode.css') }}">
+    <link rel="alternate" hreflang="id" href="{{ request.base_url }}?lang=id" />
+    <link rel="alternate" hreflang="en" href="{{ request.base_url }}?lang=en" />
+    <link rel="alternate" hreflang="x-default" href="{{ request.base_url }}?lang=id" />
+    <script>
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+    </script>
+</head>
+<body class="bg-[#0b0f19] text-slate-100 min-h-screen font-sans m-0 p-0 transition-colors duration-300">
+    <a href="#main-content" class="skip-link">{{ 'Langsung ke konten utama' if lang == 'id' else 'Skip to main content' }}</a>
+
+    <div class="w-full min-h-screen flex flex-col md:flex-row">
+        <nav aria-label="Navigasi Utama" class="theme-sidebar w-full md:w-24 bg-[#0d1321] border-b md:border-b-0 md:border-r border-slate-800/80 text-center py-4 md:py-8 flex md:flex-col justify-between md:justify-start items-center px-6 md:px-0 shrink-0 z-30">
+            <div class="mb-0 md:mb-12 flex justify-center">
+                <a href="/?lang={{ lang }}" aria-label="Kembali ke beranda" class="group flex flex-col items-center justify-center text-slate-400 hover:text-indigo-400 transition-colors">
+                    <img class="theme-logo h-7 md:h-8 w-auto object-contain opacity-85" src="{{ url_for('static', filename='images/logo-daniel-setiawan-white.png') }}" alt="Logo Daniel Setiawan">
+                </a>
+            </div>
+            <div class="flex items-center gap-5 md:flex-col md:space-y-7 md:gap-0">
+                <a href="/?lang={{ lang }}" class="group flex flex-col items-center justify-center text-slate-400 hover:text-indigo-400 transition-colors">
+                    <i class="fas fa-th-large text-base md:text-lg mb-1" aria-hidden="true"></i>
+                    <span class="text-[10px] font-mono tracking-wider font-bold uppercase">Hub</span>
+                </a>
+                <a href="/resume?lang={{ lang }}" class="group flex flex-col items-center justify-center text-slate-400 hover:text-indigo-400 transition-colors">
+                    <i class="fas fa-file-alt text-base md:text-lg mb-1" aria-hidden="true"></i>
+                    <span class="text-[10px] font-mono tracking-wider font-bold uppercase">Resume</span>
+                </a>
+                <a href="/showcase?lang={{ lang }}" class="group flex flex-col items-center justify-center text-slate-400 hover:text-indigo-400 transition-colors">
+                    <i class="fas fa-images text-base md:text-lg mb-1" aria-hidden="true"></i>
+                    <span class="text-[10px] font-mono tracking-wider font-bold uppercase">Works</span>
+                </a>
+                <span aria-current="page" class="flex flex-col items-center justify-center text-indigo-400 border-b-2 md:border-b-0 md:border-r-2 border-indigo-500 pb-1 md:py-2 px-2 md:px-0 bg-indigo-500/10 w-full md:w-24">
+                    <i class="fas fa-feather-alt text-base md:text-lg mb-1" aria-hidden="true"></i>
+                    <span class="text-[10px] font-mono tracking-wider font-bold uppercase">Notes</span>
+                </span>
+                <a href="/contact?lang={{ lang }}" class="group flex flex-col items-center justify-center text-slate-400 hover:text-indigo-400 transition-colors">
+                    <i class="fas fa-paper-plane text-base md:text-lg mb-1" aria-hidden="true"></i>
+                    <span class="text-[10px] font-mono tracking-wider font-bold uppercase">Contact</span>
+                </a>
+            </div>
+        </nav>
+
+        <main id="main-content" class="theme-main-content flex-1 p-5 sm:p-8 md:p-12 bg-[#0b0f19] min-h-screen min-w-0">
+            <div class="max-w-3xl mx-auto flex flex-col justify-between h-full w-full">
+                <div class="w-full">
+                    <div class="w-full flex justify-between items-center mb-10 gap-2">
+                        <a href="/?lang={{ lang }}" class="flex items-center space-x-1.5 text-xs uppercase tracking-wider text-slate-400 hover:text-indigo-400 font-mono font-bold transition-colors">
+                            <i class="fas fa-arrow-left" aria-hidden="true"></i>
+                            <span>{{ ui.back }}</span>
+                        </a>
+                        <div class="flex items-center gap-2 md:gap-3">
+                            <button type="button" onclick="toggleTheme()" aria-label="Ganti tema gelap atau terang" class="theme-btn-box w-8 h-8 bg-slate-800/80 border border-slate-700/60 text-slate-300 hover:text-indigo-400 rounded-full flex items-center justify-center cursor-pointer transition-all">
+                                <i id="theme-icon" class="fas fa-moon text-xs" aria-hidden="true"></i>
+                            </button>
+                            <a href="?lang={% if lang == 'id' %}en{% else %}id{% endif %}" aria-label="Ganti bahasa" class="theme-btn-box p-1 bg-slate-800/80 rounded-full border border-slate-700/60 flex items-center relative w-20 h-8 text-[10px] font-mono">
+                                <div class="absolute top-1 bottom-1 w-[34px] bg-indigo-600 rounded-full transition-all duration-300 flex items-center justify-center z-20 {% if lang == 'id' %} left-1 {% else %} left-[42px] {% endif %}">
+                                    <span class="text-white font-black uppercase text-[10px]">{{ lang }}</span>
+                                </div>
+                                <span class="w-1/2 text-center font-bold text-slate-400 z-10 {% if lang == 'id' %} opacity-0 {% endif %}">ID</span>
+                                <span class="w-1/2 text-center font-bold text-slate-400 z-10 {% if lang == 'en' %} opacity-0 {% endif %}">EN</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <header class="mb-8">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 font-mono text-[11px] uppercase tracking-wider mb-3">
+                            <i class="fas fa-feather-alt text-[10px]" aria-hidden="true"></i>
+                            <span>{{ ui.badge_top }}</span>
+                        </div>
+                        <h1 class="font-display text-2xl md:text-3xl font-extrabold text-white tracking-wide uppercase mb-2">{{ ui.title }}</h1>
+                        <p class="theme-text-body text-sm text-slate-300 leading-relaxed">{{ ui.subtitle }}</p>
+                    </header>
+
+                    {% if categories %}
+                    <div class="flex flex-wrap items-center gap-2 mb-6 font-mono text-[11px]" role="group" aria-label="Filter topik artikel">
+                        <button type="button" data-note-filter="all" class="filter-btn active px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-bold cursor-pointer transition-all">{{ ui.tab_all }}</button>
+                        {% for cat in categories %}
+                        <button type="button" data-note-filter="{{ cat }}" class="filter-btn px-3 py-1.5 rounded-lg bg-slate-800/70 text-slate-300 hover:text-white border border-slate-700/50 cursor-pointer transition-all">{{ cat }}</button>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    <div class="space-y-5">
+                        {% for item in items %}
+                        {% set post = item.post %}
+                        <article data-note-category="{{ post.category }}" class="note-card theme-bento-box bg-[#0d1321]/40 border border-slate-800/70 rounded-2xl p-6 hover:border-indigo-500/50 transition-all">
+                            <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-slate-400 mb-2">
+                                <span class="px-2.5 py-0.5 rounded bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 uppercase font-bold">{{ post.category }}</span>
+                                <span>{{ post.created_at.strftime('%d %b %Y') }} &middot; {{ item.read_mins }} {{ ui.min_read }}</span>
+                            </div>
+                            <h2 class="font-display text-lg font-bold text-white mb-2">
+                                <a href="/notes/{{ post.slug }}?lang={{ lang }}" class="hover:text-indigo-400 transition-colors">
+                                    {{ post.title_id if lang == 'id' else post.title_en }}
+                                </a>
+                            </h2>
+                            <p class="theme-text-body text-sm text-slate-300 leading-relaxed mb-4">
+                                {{ post.summary_id if lang == 'id' else post.summary_en }}
+                            </p>
+                            <a href="/notes/{{ post.slug }}?lang={{ lang }}" class="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-indigo-400 hover:underline">
+                                <span>{{ ui.read_more }}</span>
+                                <i class="fas fa-arrow-right text-[10px]" aria-hidden="true"></i>
+                            </a>
+                        </article>
+                        {% else %}
+                        <div class="theme-bento-box bg-[#0d1321]/30 border border-slate-800/60 rounded-2xl p-10 text-center text-sm font-mono text-slate-400">
+                            <i class="fas fa-pen-nib text-2xl text-indigo-400/60 mb-3 block" aria-hidden="true"></i>
+                            {{ ui.empty }}
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <footer class="theme-border-divider theme-footer w-full pt-6 mt-12 border-t border-slate-800 text-xs font-mono text-slate-400 flex justify-between items-center gap-4">
+                    <div>&copy; 2026 Daniel Setiawan</div>
+                    <div>All rights reserved.</div>
+                </footer>
+            </div>
+        </main>
+    </div>
+
+    <button id="back-to-top" type="button" onclick="scrollToTop()" aria-label="Kembali ke atas"
+            class="fixed bottom-6 right-6 w-10 h-10 bg-indigo-600 hover:bg-indigo-500 text-white rounded-full flex items-center justify-center shadow-lg cursor-pointer transition-all duration-300 opacity-0 translate-y-10 pointer-events-none z-40">
+        <i class="fas fa-arrow-up text-xs" aria-hidden="true"></i>
+    </button>
+    <script src="{{ url_for('static', filename='js/theme.js') }}" defer></script>
+    <script>
+        document.querySelectorAll('[data-note-filter]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const cat = btn.getAttribute('data-note-filter');
+                document.querySelectorAll('[data-note-filter]').forEach(b => {
+                    b.className = 'filter-btn px-3 py-1.5 rounded-lg bg-slate-800/70 text-slate-300 hover:text-white border border-slate-700/50 cursor-pointer transition-all';
+                });
+                btn.className = 'filter-btn active px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-bold cursor-pointer transition-all';
+                document.querySelectorAll('.note-card').forEach(card => {
+                    card.classList.toggle('hidden', cat !== 'all' && card.getAttribute('data-note-category') !== cat);
+                });
+            });
+        });
+    </script>
+</body>
+</html>

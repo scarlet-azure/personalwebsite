@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ project.title }} | Showcase Daniel Setiawan</title>
+    <meta name="description" content="{{ challenge_text[:155] }}">
+    <meta name="author" content="Daniel Setiawan">
+    <meta name="robots" content="index, follow">
+
+    <meta property="og:title" content="{{ project.title }} | Daniel Setiawan">
+    <meta property="og:description" content="{{ challenge_text[:155] }}">
+    <meta property="og:image" content="{{ url_for('static', filename='images/profile-photo-daniel-setiawan.jpg', _external=True) }}">
+    <meta property="og:url" content="{{ request.url }}">
+    <meta property="og:type" content="article">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/theme">
+        @theme {
+            --font-sans: 'Inter', -apple-system, sans-serif;
+            --font-display: 'Plus Jakarta Sans', -apple-system, sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" href="{{ url_for('static', filename='images/favicon.png') }}" type="image/png">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/mode.css') }}">
+    <link rel="alternate" hreflang="id" href="{{ request.base_url }}?lang=id" />
+    <link rel="alternate" hreflang="en" href="{{ request.base_url }}?lang=en" />
+    <link rel="alternate" hreflang="x-default" href="{{ request.base_url }}?lang=id" />
+    <script type="application/ld+json">{{ software_jsonld | tojson }}</script>
+    <script>
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+    </script>
+</head>
+<body class="bg-[#0b0f19] text-slate-100 min-h-screen font-sans m-0 p-0 transition-colors duration-300">
+    <a href="#main-content" class="skip-link">{{ 'Langsung ke konten utama' if lang == 'id' else 'Skip to main content' }}</a>
+
+    <div class="w-full min-h-screen flex flex-col md:flex-row">
+        <nav aria-label="Navigasi Utama" class="theme-sidebar w-full md:w-24 bg-[#0d1321] border-b md:border-b-0 md:border-r border-slate-800/80 text-center py-4 md:py-8 flex md:flex-col justify-between md:justify-start items-center px-6 md:px-0 shrink-0 z-30">
+            <div class="mb-0 md:mb-12 flex justify-center">
+                <a href="/?lang={{ lang }}" aria-label="Kembali ke beranda" class="group flex flex-col items-center justify-center text-slate-400 hover:text-indigo-400 transition-colors">
+                    <img class="theme-logo h-7 md:h-8 w-auto object-contain opacity-85" src="{{ url_for('static', filename='images/logo-daniel-setiawan-white.png') }}" alt="Logo Daniel Setiawan">
+                </a>
+            </div>
+            <div class="flex items-center gap-5 md:flex-col md:space-y-7 md:gap-0">
+                <a href="/?lang={{ lang }}" class="group flex flex-col items-center justify-center text-slate-400 hover:text-indigo-400 transition-colors">
+                    <i class="fas fa-th-large text-base md:text-lg mb-1" aria-hidden="true"></i>
+                    <span class="text-[10px] font-mono tracking-wider font-bold uppercase">Hub</span>
+                </a>
+                <a href="/resume?lang={{ lang }}" class="group flex flex-col items-center justify-center text-slate-400 hover:text-indigo-400 transition-colors">
+                    <i class="fas fa-file-alt text-base md:text-lg mb-1" aria-hidden="true"></i>
+                    <span class="text-[10px] font-mono tracking-wider font-bold uppercase">Resume</span>
+                </a>
+                <a href="/showcase?lang={{ lang }}" aria-current="page" class="flex flex-col items-center justify-center text-indigo-400 border-b-2 md:border-b-0 md:border-r-2 border-indigo-500 pb-1 md:py-2 px-2 md:px-0 bg-indigo-500/10 w-full md:w-24">
+                    <i class="fas fa-images text-base md:text-lg mb-1" aria-hidden="true"></i>
+                    <span class="text-[10px] font-mono tracking-wider font-bold uppercase">Works</span>
+                </a>
+                <a href="/notes?lang={{ lang }}" class="group flex flex-col items-center justify-center text-slate-400 hover:text-indigo-400 transition-colors">
+                    <i class="fas fa-feather-alt text-base md:text-lg mb-1" aria-hidden="true"></i>
+                    <span class="text-[10px] font-mono tracking-wider font-bold uppercase">Notes</span>
+                </a>
+                <a href="/contact?lang={{ lang }}" class="group flex flex-col items-center justify-center text-slate-400 hover:text-indigo-400 transition-colors">
+                    <i class="fas fa-paper-plane text-base md:text-lg mb-1" aria-hidden="true"></i>
+                    <span class="text-[10px] font-mono tracking-wider font-bold uppercase">Contact</span>
+                </a>
+            </div>
+        </nav>
+
+        <main id="main-content" class="theme-main-content flex-1 p-5 sm:p-8 md:p-12 bg-[#0b0f19] min-h-screen min-w-0">
+            <div class="max-w-3xl mx-auto flex flex-col justify-between h-full w-full">
+                <div class="w-full">
+                    <div class="w-full flex justify-between items-center mb-10 gap-2">
+                        <a href="/showcase?lang={{ lang }}" class="flex items-center space-x-1.5 text-xs uppercase tracking-wider text-slate-400 hover:text-indigo-400 font-mono font-bold transition-colors">
+                            <i class="fas fa-arrow-left" aria-hidden="true"></i>
+                            <span>{{ ui.back }}</span>
+                        </a>
+                        <div class="flex items-center gap-2 md:gap-3">
+                            <button type="button" onclick="toggleTheme()" aria-label="Ganti tema gelap atau terang" class="theme-btn-box w-8 h-8 bg-slate-800/80 border border-slate-700/60 text-slate-300 hover:text-indigo-400 rounded-full flex items-center justify-center cursor-pointer transition-all">
+                                <i id="theme-icon" class="fas fa-moon text-xs" aria-hidden="true"></i>
+                            </button>
+                            <a href="?lang={% if lang == 'id' %}en{% else %}id{% endif %}" aria-label="Ganti bahasa" class="theme-btn-box p-1 bg-slate-800/80 rounded-full border border-slate-700/60 flex items-center relative w-20 h-8 text-[10px] font-mono">
+                                <div class="absolute top-1 bottom-1 w-[34px] bg-indigo-600 rounded-full transition-all duration-300 flex items-center justify-center z-20 {% if lang == 'id' %} left-1 {% else %} left-[42px] {% endif %}">
+                                    <span class="text-white font-black uppercase text-[10px]">{{ lang }}</span>
+                                </div>
+                                <span class="w-1/2 text-center font-bold text-slate-400 z-10 {% if lang == 'id' %} opacity-0 {% endif %}">ID</span>
+                                <span class="w-1/2 text-center font-bold text-slate-400 z-10 {% if lang == 'en' %} opacity-0 {% endif %}">EN</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <article class="space-y-8">
+                        <header>
+                            <div class="flex flex-wrap items-center gap-2 mb-3">
+                                <span class="px-2.5 py-0.5 text-[11px] font-mono font-bold uppercase bg-emerald-500/10 text-emerald-400 rounded-md border border-emerald-500/20">
+                                    {{ project.category or 'Web App' }}
+                                </span>
+                                {% if project.is_featured %}
+                                <span class="px-2.5 py-0.5 text-[11px] font-mono font-bold uppercase bg-indigo-600 text-white rounded-md">
+                                    <i class="fas fa-star text-[9px] text-amber-300 mr-1" aria-hidden="true"></i>{{ ui.featured }}
+                                </span>
+                                {% endif %}
+                            </div>
+                            <h1 class="font-display text-2xl md:text-3xl font-extrabold text-white tracking-tight mb-4">{{ project.title }}</h1>
+
+                            <div class="flex flex-wrap items-center gap-3 text-xs font-mono">
+                                {% if project.live_url and project.live_url != '#' %}
+                                <a href="{{ project.live_url }}" target="_blank" rel="noopener noreferrer"
+                                   class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-xl transition-colors inline-flex items-center gap-2 shadow-sm">
+                                    <i class="fas fa-external-link-alt text-[11px]" aria-hidden="true"></i>
+                                    <span>{{ ui.btn_live }}</span>
+                                </a>
+                                {% endif %}
+                                {% if project.github_url %}
+                                <a href="{{ project.github_url }}" target="_blank" rel="noopener noreferrer"
+                                   class="theme-secondary-btn px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-xl transition-colors inline-flex items-center gap-2">
+                                    <i class="fab fa-github" aria-hidden="true"></i>
+                                    <span>{{ ui.btn_source }}</span>
+                                </a>
+                                {% endif %}
+                            </div>
+                        </header>
+
+                        {% if project.image_filename and project.image_filename != 'default_placeholder.png' %}
+                        <div class="theme-thumb-bg overflow-hidden rounded-2xl border border-slate-800 aspect-video bg-[#0d1321]">
+                            <img src="{{ url_for('static', filename='uploads/' ~ project.image_filename) }}"
+                                 alt="Screenshot {{ project.title }}"
+                                 class="w-full h-full object-cover">
+                        </div>
+                        {% endif %}
+
+                        <section class="theme-bento-box bg-[#0d1321]/40 border border-slate-800/70 rounded-2xl p-6">
+                            <h2 class="font-display text-xs uppercase tracking-widest font-extrabold text-indigo-400 mb-3">{{ ui.challenge_heading }}</h2>
+                            <p class="theme-text-body text-sm text-slate-300 leading-relaxed whitespace-pre-wrap">{{ challenge_text }}</p>
+                        </section>
+
+                        {% if solution_html %}
+                        <section class="theme-bento-box bg-[#0d1321]/40 border border-slate-800/70 rounded-2xl p-6">
+                            <h2 class="font-display text-xs uppercase tracking-widest font-extrabold text-indigo-400 mb-3">{{ ui.solution_heading }}</h2>
+                            <div>{{ solution_html }}</div>
+                        </section>
+                        {% endif %}
+
+                        {% if impact_html %}
+                        <section class="theme-bento-box bg-[#0d1321]/40 border border-slate-800/70 rounded-2xl p-6">
+                            <h2 class="font-display text-xs uppercase tracking-widest font-extrabold text-emerald-400 mb-3">{{ ui.impact_heading }}</h2>
+                            <div>{{ impact_html }}</div>
+                        </section>
+                        {% endif %}
+
+                        <section>
+                            <h2 class="font-display text-xs uppercase tracking-widest font-extrabold text-white mb-3">{{ ui.stack_heading }}</h2>
+                            <div class="flex flex-wrap gap-2">
+                                {% for tech in project.tech_stack.split(',') if tech.strip() %}
+                                <span class="theme-badge text-xs font-mono bg-slate-800/70 text-slate-200 border border-slate-700/60 px-3 py-1 rounded-lg">{{ tech.strip() }}</span>
+                                {% endfor %}
+                            </div>
+                        </section>
+
+                        <div class="theme-callout-box rounded-2xl bg-indigo-500/10 border border-indigo-500/30 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <p class="text-sm font-medium">{{ ui.discuss_cta }}</p>
+                            <a href="/contact?lang={{ lang }}" class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-mono font-bold rounded-xl shrink-0 text-center">
+                                {{ 'Hubungi Saya' if lang == 'id' else 'Contact Me' }}
+                            </a>
+                        </div>
+                    </article>
+
+                    {% if related %}
+                    <section class="mt-12 pt-8 border-t border-slate-800 theme-border-divider">
+                        <h2 class="font-display text-xs uppercase tracking-widest font-extrabold text-white mb-4">{{ ui.related_heading }}</h2>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            {% for rel in related %}
+                            <a href="/showcase/{{ rel.slug }}?lang={{ lang }}" class="theme-bento-box block p-4 rounded-xl bg-[#0d1321]/40 border border-slate-800/70 hover:border-indigo-500/50 transition-all">
+                                <span class="text-[10px] font-mono uppercase text-emerald-400">{{ rel.category or 'Web App' }}</span>
+                                <h3 class="font-display text-sm font-bold text-white mt-1">{{ rel.title }}</h3>
+                            </a>
+                            {% endfor %}
+                        </div>
+                    </section>
+                    {% endif %}
+                </div>
+
+                <footer class="theme-border-divider theme-footer w-full pt-6 mt-12 border-t border-slate-800 text-xs font-mono text-slate-400 flex justify-between items-center gap-4">
+                    <div>&copy; 2026 Daniel Setiawan</div>
+                    <div>All rights reserved.</div>
+                </footer>
+            </div>
+        </main>
+    </div>
+
+    <button id="back-to-top" type="button" onclick="scrollToTop()" aria-label="Kembali ke atas"
+            class="fixed bottom-6 right-6 w-10 h-10 bg-indigo-600 hover:bg-indigo-500 text-white rounded-full flex items-center justify-center shadow-lg cursor-pointer transition-all duration-300 opacity-0 translate-y-10 pointer-events-none z-40">
+        <i class="fas fa-arrow-up text-xs" aria-hidden="true"></i>
+    </button>
+    <script src="{{ url_for('static', filename='js/theme.js') }}" defer></script>
+</body>
+</html>

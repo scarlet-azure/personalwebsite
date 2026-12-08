@@ -62,6 +62,9 @@
             <button type="button" onclick="switchTab('edit-showcase')" id="tab-btn-edit-showcase" class="px-4 py-2.5 text-slate-400 hover:text-indigo-400 border-b-2 border-transparent flex items-center gap-2 cursor-pointer transition-all">
                 <i class="fas fa-images text-sm"></i> <span>EDIT SHOWCASE</span>
             </button>
+            <button type="button" onclick="switchTab('notes')" id="tab-btn-notes" class="px-4 py-2.5 text-slate-400 hover:text-indigo-400 border-b-2 border-transparent flex items-center gap-2 cursor-pointer transition-all">
+                <i class="fas fa-feather-alt text-sm"></i> <span>NOTES ({{ notes|length }})</span>
+            </button>
             <button type="button" onclick="switchTab('security')" id="tab-btn-security" class="px-4 py-2.5 text-slate-400 hover:text-indigo-400 border-b-2 border-transparent flex items-center gap-2 cursor-pointer transition-all">
                 <i class="fas fa-shield-alt text-sm"></i> <span>SECURITY</span>
             </button>
@@ -403,33 +406,106 @@
             </div>
         </section>
 
+        <!-- PANEL NOTES / MINI BLOG -->
+        <section id="panel-notes" class="space-y-6 hidden">
+            <div class="p-6 bg-[#0d1321]/30 border border-slate-800/60 rounded-2xl">
+                <div class="flex flex-wrap justify-between items-center gap-3 border-b border-slate-800/60 pb-3 mb-4">
+                    <h3 class="text-xs font-bold font-mono text-indigo-400 uppercase tracking-widest flex items-center">
+                        <i class="fas fa-feather-alt mr-2"></i> Engineering &amp; Operations Notes (Markdown)
+                    </h3>
+                    <button type="button" onclick="openModal('note')" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-mono font-bold rounded-lg transition-colors cursor-pointer">
+                        + TULIS ARTIKEL
+                    </button>
+                </div>
+
+                <div class="overflow-x-auto text-xs">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="text-slate-400 font-mono border-b border-slate-800 text-[10px] uppercase">
+                                <th class="py-2 px-2">Judul (ID)</th>
+                                <th class="py-2 px-2">Kategori</th>
+                                <th class="py-2 px-2">Status</th>
+                                <th class="py-2 px-2 text-right">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-800/30">
+                            {% for n in notes %}
+                            <tr class="hover:bg-slate-800/10">
+                                <td class="py-3 px-2 font-semibold text-white">
+                                    {{ n.title_id }}
+                                    <span class="block text-[10px] font-mono text-slate-400">/notes/{{ n.slug }}</span>
+                                </td>
+                                <td class="py-3 px-2 text-indigo-400 font-mono text-[11px]">{{ n.category }}</td>
+                                <td class="py-3 px-2 font-mono text-[10px]">
+                                    {% if n.is_published %}
+                                    <span class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">PUBLISHED</span>
+                                    {% else %}
+                                    <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700">DRAFT</span>
+                                    {% endif %}
+                                </td>
+                                <td class="py-3 px-2 text-right space-x-3">
+                                    <button type="button" onclick="loadAndEdit('note', {{ n.id }})" class="text-indigo-400 hover:underline font-mono cursor-pointer">Edit</button>
+                                    <button type="button" onclick="confirmAndExecuteDelete('note', {{ n.id }})" class="text-rose-400 hover:underline font-mono cursor-pointer">Hapus</button>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="4" class="py-6 text-center text-slate-400 font-mono text-[11px]">Belum ada artikel Notes. Klik "+ TULIS ARTIKEL" untuk mulai menulis.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
         <!-- PANEL SECURITY & MAINTENANCE -->
         <section id="panel-security" class="space-y-6 hidden">
-            <div class="p-6 bg-[#0d1321]/30 border border-slate-800/60 rounded-2xl max-w-xl">
-                <h3 class="text-xs font-bold uppercase font-mono text-indigo-400 mb-2 flex items-center">
-                    <i class="fas fa-key mr-2"></i> Ganti Password Admin
-                </h3>
-                <p class="text-xs text-slate-400 mb-5">Gunakan minimal 12 karakter dengan kombinasi huruf besar, huruf kecil, angka, dan simbol.</p>
-                <form id="form-change-password" onsubmit="submitPasswordChange(event)" class="space-y-4 text-xs">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="p-6 bg-[#0d1321]/30 border border-slate-800/60 rounded-2xl">
+                    <h3 class="text-xs font-bold uppercase font-mono text-indigo-400 mb-2 flex items-center">
+                        <i class="fas fa-key mr-2"></i> Ganti Password Admin
+                    </h3>
+                    <p class="text-xs text-slate-400 mb-5">Gunakan minimal 12 karakter dengan kombinasi huruf besar, huruf kecil, angka, dan simbol.</p>
+                    <form id="form-change-password" onsubmit="submitPasswordChange(event)" class="space-y-4 text-xs">
+                        <div>
+                            <label for="pw-current" class="block text-slate-300 mb-1 font-mono uppercase font-bold text-[10px]">Password Saat Ini</label>
+                            <input id="pw-current" type="password" name="current_password" required autocomplete="current-password"
+                                   class="bg-[#0b0f19] border border-slate-700 rounded-xl px-4 py-2.5 text-slate-100 w-full focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        </div>
+                        <div>
+                            <label for="pw-new" class="block text-slate-300 mb-1 font-mono uppercase font-bold text-[10px]">Password Baru</label>
+                            <input id="pw-new" type="password" name="new_password" required minlength="12" autocomplete="new-password"
+                                   class="bg-[#0b0f19] border border-slate-700 rounded-xl px-4 py-2.5 text-slate-100 w-full focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        </div>
+                        <div>
+                            <label for="pw-confirm" class="block text-slate-300 mb-1 font-mono uppercase font-bold text-[10px]">Konfirmasi Password Baru</label>
+                            <input id="pw-confirm" type="password" name="confirm_password" required minlength="12" autocomplete="new-password"
+                                   class="bg-[#0b0f19] border border-slate-700 rounded-xl px-4 py-2.5 text-slate-100 w-full focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        </div>
+                        <button type="submit" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-xl cursor-pointer transition-colors">
+                            Perbarui Password
+                        </button>
+                    </form>
+                </div>
+
+                <div class="p-6 bg-[#0d1321]/30 border border-slate-800/60 rounded-2xl flex flex-col justify-between">
                     <div>
-                        <label for="pw-current" class="block text-slate-300 mb-1 font-mono uppercase font-bold text-[10px]">Password Saat Ini</label>
-                        <input id="pw-current" type="password" name="current_password" required autocomplete="current-password"
-                               class="bg-[#0b0f19] border border-slate-700 rounded-xl px-4 py-2.5 text-slate-100 w-full focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <h3 class="text-xs font-bold uppercase font-mono text-emerald-400 mb-2 flex items-center">
+                            <i class="fas fa-download mr-2"></i> Backup &amp; Export CMS (JSON)
+                        </h3>
+                        <p class="text-xs text-slate-300 leading-relaxed mb-4">
+                            Unduh salinan lengkap seluruh konten website Anda (Profile Bio, Pengalaman Kerja, Skills, Prestasi, Showcase, dan Notes) dalam 1 file JSON portabel. Hash password &amp; IP pengunjung otomatis dikecualikan.
+                        </p>
                     </div>
                     <div>
-                        <label for="pw-new" class="block text-slate-300 mb-1 font-mono uppercase font-bold text-[10px]">Password Baru</label>
-                        <input id="pw-new" type="password" name="new_password" required minlength="12" autocomplete="new-password"
-                               class="bg-[#0b0f19] border border-slate-700 rounded-xl px-4 py-2.5 text-slate-100 w-full focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <a href="{{ url_for('export_cms_json') }}"
+                           class="inline-flex items-center gap-2 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-mono font-bold rounded-xl transition-colors">
+                            <i class="fas fa-file-export"></i>
+                            <span>UNDUH BACKUP JSON</span>
+                        </a>
                     </div>
-                    <div>
-                        <label for="pw-confirm" class="block text-slate-300 mb-1 font-mono uppercase font-bold text-[10px]">Konfirmasi Password Baru</label>
-                        <input id="pw-confirm" type="password" name="confirm_password" required minlength="12" autocomplete="new-password"
-                               class="bg-[#0b0f19] border border-slate-700 rounded-xl px-4 py-2.5 text-slate-100 w-full focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                    </div>
-                    <button type="submit" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-xl cursor-pointer transition-colors">
-                        Perbarui Password
-                    </button>
-                </form>
+                </div>
             </div>
         </section>
     </div>
@@ -637,6 +713,70 @@
         </div>
     </div>
 
+    <!-- MODAL NOTE / ARTIKEL -->
+    <div id="modal-note" role="dialog" aria-modal="true" aria-labelledby="modal-note-heading" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4 z-50 transition-all">
+        <div class="bg-[#0d1321] border border-slate-800/80 rounded-2xl max-w-3xl w-full p-6 relative max-h-[90vh] overflow-y-auto shadow-2xl">
+            <div class="flex justify-between items-center border-b border-slate-800 pb-3 mb-4">
+                <h3 id="modal-note-heading" class="font-display text-sm font-bold uppercase tracking-wider text-white">Kelola Artikel Notes</h3>
+                <button type="button" onclick="closeModal('note')" aria-label="Tutup modal" class="text-slate-400 hover:text-white font-mono text-lg cursor-pointer">&times;</button>
+            </div>
+            <form id="form-note" onsubmit="submitForm(event, 'note')" class="space-y-4 text-xs font-sans">
+                <input type="hidden" name="id" id="field-note-id">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="field-note-cat" class="block text-slate-300 mb-1 font-mono uppercase font-bold text-[10px]">Kategori</label>
+                        <input type="text" name="category" id="field-note-cat" maxlength="50" placeholder="Engineering / Operations / Data Analytics / AI" required class="bg-[#0b0f19] border border-slate-700 rounded-xl px-4 py-2.5 text-slate-100 w-full focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label for="field-note-slug" class="block text-slate-300 mb-1 font-mono uppercase font-bold text-[10px]">Custom Slug (Opsional)</label>
+                        <input type="text" name="slug" id="field-note-slug" maxlength="120" placeholder="otomatis-dari-judul" class="bg-[#0b0f19] border border-slate-700 rounded-xl px-4 py-2.5 text-slate-100 w-full focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="field-note-title-id" class="block text-slate-300 mb-1 font-mono uppercase font-bold text-[10px]">Judul (ID)</label>
+                        <input type="text" name="title_id" id="field-note-title-id" maxlength="160" required class="bg-[#0b0f19] border border-slate-700 rounded-xl px-4 py-2.5 text-slate-100 w-full focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label for="field-note-title-en" class="block text-slate-300 mb-1 font-mono uppercase font-bold text-[10px]">Title (EN)</label>
+                        <input type="text" name="title_en" id="field-note-title-en" maxlength="160" required class="bg-[#0b0f19] border border-slate-700 rounded-xl px-4 py-2.5 text-slate-100 w-full focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="field-note-sum-id" class="block text-slate-300 mb-1 font-mono uppercase font-bold text-[10px]">Ringkasan (ID)</label>
+                        <input type="text" name="summary_id" id="field-note-sum-id" maxlength="320" required class="bg-[#0b0f19] border border-slate-700 rounded-xl px-4 py-2.5 text-slate-100 w-full focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label for="field-note-sum-en" class="block text-slate-300 mb-1 font-mono uppercase font-bold text-[10px]">Summary (EN)</label>
+                        <input type="text" name="summary_en" id="field-note-sum-en" maxlength="320" required class="bg-[#0b0f19] border border-slate-700 rounded-xl px-4 py-2.5 text-slate-100 w-full focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="field-note-content-id" class="block text-slate-300 mb-1 font-mono uppercase font-bold text-[10px]">Konten Markdown (ID)</label>
+                        <textarea name="content_id" id="field-note-content-id" rows="6" maxlength="20000" required placeholder="Mendukung ## Heading, **tebal**, `kode`, - list, dan ```blok kode```" class="bg-[#0b0f19] border border-slate-700 rounded-xl px-4 py-2.5 text-slate-100 w-full focus:outline-none focus:ring-2 focus:ring-indigo-500 font-mono"></textarea>
+                    </div>
+                    <div>
+                        <label for="field-note-content-en" class="block text-slate-300 mb-1 font-mono uppercase font-bold text-[10px]">Markdown Content (EN)</label>
+                        <textarea name="content_en" id="field-note-content-en" rows="6" maxlength="20000" required placeholder="Supports ## Heading, **bold**, `code`, - bullet, and ```code blocks```" class="bg-[#0b0f19] border border-slate-700 rounded-xl px-4 py-2.5 text-slate-100 w-full focus:outline-none focus:ring-2 focus:ring-indigo-500 font-mono"></textarea>
+                    </div>
+                </div>
+                <label for="field-note-published" class="flex items-center gap-2.5 text-slate-300 font-mono text-[11px] cursor-pointer select-none">
+                    <input id="field-note-published" type="checkbox" name="is_published" checked class="w-4 h-4 rounded border-slate-700 accent-indigo-600">
+                    <span>Publikasikan ke halaman /notes (matikan untuk menyimpan sebagai Draft)</span>
+                </label>
+                <div class="flex justify-between items-center pt-3 border-t border-slate-800/60">
+                    <button type="button" id="btn-modal-del-note" onclick="deleteFromModalInside('note')" class="hidden px-4 py-2 bg-rose-600/20 hover:bg-rose-600 text-rose-400 hover:text-white rounded-xl transition-all font-mono cursor-pointer">HAPUS DATA</button>
+                    <div class="space-x-3 ml-auto">
+                        <button type="button" onclick="closeModal('note')" class="px-4 py-2 bg-slate-800 text-slate-300 rounded-xl cursor-pointer">Batal</button>
+                        <button type="submit" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-xl cursor-pointer">Simpan Artikel</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- MODAL CONFIRMATION -->
     <div id="modal-custom-confirm" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-heading" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4 z-[60] transition-all">
         <div class="bg-[#0d1321] border border-slate-800 rounded-2xl max-w-sm w-full p-6 text-center shadow-2xl relative">
@@ -664,9 +804,10 @@
         const FIELD_ID_MAP = {
             experience: 'field-exp-id',
             skill: 'field-skill-id',
-            achievement: 'field-ach-id'
+            achievement: 'field-ach-id',
+            note: 'field-note-id'
         };
-        const TAB_KEYS = ['analytics', 'inbox', 'edit-content', 'edit-showcase', 'security'];
+        const TAB_KEYS = ['analytics', 'inbox', 'edit-content', 'edit-showcase', 'notes', 'security'];
 
         function csrfHeaders(extra = {}) {
             return Object.assign({ 'X-CSRFToken': CSRF_TOKEN, 'X-Requested-With': 'XMLHttpRequest' }, extra);
@@ -835,6 +976,16 @@
                     document.getElementById('field-ach-text-en').value = data.text_en || '';
                     document.getElementById('field-ach-sub-id').value = data.subtext_id || '';
                     document.getElementById('field-ach-sub-en').value = data.subtext_en || '';
+                } else if (type === 'note') {
+                    document.getElementById('field-note-cat').value = data.category || 'Engineering';
+                    document.getElementById('field-note-slug').value = data.slug || '';
+                    document.getElementById('field-note-title-id').value = data.title_id || '';
+                    document.getElementById('field-note-title-en').value = data.title_en || '';
+                    document.getElementById('field-note-sum-id').value = data.summary_id || '';
+                    document.getElementById('field-note-sum-en').value = data.summary_en || '';
+                    document.getElementById('field-note-content-id').value = data.content_id || '';
+                    document.getElementById('field-note-content-en').value = data.content_en || '';
+                    document.getElementById('field-note-published').checked = Boolean(data.is_published);
                 }
                 openModal(type);
             }).catch(() => showToast("Gagal memuat rekam data.", "error"));
@@ -911,6 +1062,14 @@
                 holder.appendChild(makeGrid([
                     makeField('Tantangan Teknis (ID)', 'textarea', { name: 'challenge_id', rows: '3', maxlength: '3000', required: 'required' }, data?.challenge_id),
                     makeField('Technical Challenge Resolved (EN)', 'textarea', { name: 'challenge_en', rows: '3', maxlength: '3000', required: 'required' }, data?.challenge_en),
+                ]));
+                holder.appendChild(makeGrid([
+                    makeField('Arsitektur & Solusi (ID, Markdown opsional)', 'textarea', { name: 'solution_id', rows: '3', maxlength: '5000' }, data?.solution_id),
+                    makeField('Architecture & Solution (EN, optional Markdown)', 'textarea', { name: 'solution_en', rows: '3', maxlength: '5000' }, data?.solution_en),
+                ]));
+                holder.appendChild(makeGrid([
+                    makeField('Dampak & Hasil (ID, Markdown opsional)', 'textarea', { name: 'impact_id', rows: '2', maxlength: '3000' }, data?.impact_id),
+                    makeField('Impact & Takeaways (EN, optional Markdown)', 'textarea', { name: 'impact_en', rows: '2', maxlength: '3000' }, data?.impact_en),
                 ]));
 
                 const featWrap = document.createElement('label');
@@ -1142,7 +1301,7 @@
 
         document.addEventListener('keydown', function(e) {
             if (e.key === 'Escape') {
-                ['experience', 'profile', 'skill', 'achievement'].forEach(closeModal);
+                ['experience', 'profile', 'skill', 'achievement', 'note'].forEach(closeModal);
                 closeShowcaseModal();
                 closeCustomConfirm();
             }

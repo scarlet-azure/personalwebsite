@@ -771,6 +771,121 @@ class PortfolioSecurityAndQATestCase(unittest.TestCase):
         self.assertIn("server_name danielsetiawan.com www.danielsetiawan.com;", nginx_conf)
         self.assertIn("location ~ /\\.(?!well-known)", nginx_conf)
 
+    # ==================== 8. P2/P3: CASE STUDIES, NOTES BLOG, BOOKING & JSON EXPORT ====================
+    def test_p2_p3_case_studies_notes_booking_and_export(self):
+        import json
+
+        # Export JSON harus ditolak jika belum login
+        self.assertEqual(self.client.get("/admin/export-json").status_code, 302)
+
+        self._login_admin()
+        csrf = self._extract_csrf(self.client.get("/admin/dashboard").data)
+
+        # 1. Buat proyek web dengan Markdown Solution & Impact (termasuk percobaan XSS)
+        r_proj = self.client.post(
+            "/admin/showcase/web/save",
+            headers={"X-CSRFToken": csrf},
+            data={
+                "title": "AI Vision Translator",
+                "category": "AI & Language",
+                "is_featured": "on",
+                "tech_stack": "Python, Flask, Gemini",
+                "challenge_id": "Menerjemahkan menu foto cepat.",
+                "challenge_en": "Fast photo menu translation.",
+                "solution_id": "## Arsitektur\n- Pakai **Flask** + `Gemini`\n<script>alert(1)</script>",
+                "solution_en": "## Architecture\n- Uses **Flask** + `Gemini`",
+                "impact_id": "Mempercepat pembacaan menu 5x.",
+                "impact_en": "5x faster menu reading.",
+                "live_url": "https://vision.danielsetiawan.com",
+            },
+        )
+        self.assertEqual(r_proj.status_code, 200)
+
+        detail_resp = self.client.get("/showcase/ai-vision-translator")
+        self.assertEqual(detail_resp.status_code, 200)
+        detail_html = detail_resp.data.decode("utf-8")
+        self.assertIn("Arsitektur", detail_html)
+        self.assertIn("<strong", detail_html)
+        self.assertNotIn("<script>alert(1)</script>", detail_html)
+        self.assertIn("&lt;script&gt;alert(1)&lt;/script&gt;", detail_html)
+        self.assertEqual(self.client.get("/showcase/slug-tidak-ada").status_code, 404)
+
+        # 2. Buat artikel Notes (Published + Draft) dengan uji Markdown XSS
+        r_note_pub = self.client.post(
+            "/admin/note/save",
+            headers={"X-CSRFToken": csrf},
+            data={
+                "category": "Operations",
+                "title_id": "Efisiensi Cetak Stiker dengan Data",
+                "title_en": "Sticker Printing Efficiency with Data",
+                "summary_id": "Cara menekan biaya operasional 15%.",
+                "summary_en": "How to reduce operational cost by 15%.",
+                "content_id": "## Langkah\n- Analisis **KPI** harian\n```python\nprint('ok')\n```\n<img src=x onerror=alert(1)>",
+                "content_en": "## Steps\n- Daily **KPI** analysis",
+                "is_published": "on",
+            },
+        )
+        self.assertEqual(r_note_pub.status_code, 200)
+
+        r_note_draft = self.client.post(
+            "/admin/note/save",
+            headers={"X-CSRFToken": csrf},
+            data={
+                "category": "Engineering",
+                "slug": "secret-draft-note",
+                "title_id": "Draft Rahasia",
+                "title_en": "Secret Draft",
+                "summary_id": "Belum rilis",
+                "summary_en": "Not released",
+                "content_id": "Isi draft",
+                "content_en": "Draft body",
+            },
+        )
+        self.assertEqual(r_note_draft.status_code, 200)
+
+        notes_list = self.client.get("/notes")
+        self.assertEqual(notes_list.status_code, 200)
+        self.assertIn(b"Efisiensi Cetak Stiker dengan Data", notes_list.data)
+        self.assertNotIn(b"Draft Rahasia", notes_list.data)
+
+        # Draft tidak boleh bisa diakses publik (404)
+        self.assertEqual(self.client.get("/notes/secret-draft-note").status_code, 404)
+
+        # Artikel published tampil aman & bebas XSS + masuk sitemap.xml
+        pub_resp = self.client.get("/notes/sticker-printing-efficiency-with-data")
+        self.assertEqual(pub_resp.status_code, 200)
+        pub_html = pub_resp.data.decode("utf-8")
+        self.assertNotIn("<img src=x onerror=alert(1)>", pub_html)
+        self.assertIn("&lt;img src=x onerror=alert(1)&gt;", pub_html)
+        self.assertIn("BlogPosting", pub_html)
+
+        sitemap_xml = self.client.get("/sitemap.xml").data.decode("utf-8")
+        self.assertIn("/showcase/ai-vision-translator", sitemap_xml)
+        self.assertIn("/notes/sticker-printing-efficiency-with-data", sitemap_xml)
+        self.assertNotIn("secret-draft-note", sitemap_xml)
+
+        # 3. Uji BOOKING_URL di /contact (valid https tampil, skema javascript: ditolak)
+        self.app.config["BOOKING_URL"] = "https://cal.com/danielsetiawan/15min"
+        c_ok = self.client.get("/contact").data.decode("utf-8")
+        self.assertIn("https://cal.com/danielsetiawan/15min", c_ok)
+
+        self.app.config["BOOKING_URL"] = "javascript:alert(1)"
+        c_bad = self.client.get("/contact").data.decode("utf-8")
+        self.assertNotIn("javascript:alert(1)", c_bad)
+        self.app.config["BOOKING_URL"] = ""
+
+        # 4. Uji Export Backup JSON CMS (valid JSON, tanpa password_hash / ip_address)
+        exp_resp = self.client.get("/admin/export-json")
+        self.assertEqual(exp_resp.status_code, 200)
+        self.assertIn("attachment; filename=", exp_resp.headers.get("Content-Disposition", ""))
+        raw_json = exp_resp.data.decode("utf-8")
+        self.assertNotIn("password_hash", raw_json)
+        self.assertNotIn("ip_address", raw_json)
+        exported = json.loads(raw_json)
+        self.assertEqual(exported["site"], "danielsetiawan.com")
+        self.assertEqual(len(exported["web_projects"]), 1)
+        self.assertEqual(len(exported["notes"]), 2)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

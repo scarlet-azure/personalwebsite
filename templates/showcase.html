@@ -72,6 +72,11 @@
                     <span class="text-[10px] font-mono tracking-wider font-bold uppercase">Works</span>
                 </span>
 
+                <a href="/notes?lang={{ lang }}" class="group flex flex-col items-center justify-center text-slate-400 hover:text-indigo-400 transition-colors cursor-pointer">
+                    <i class="fas fa-feather-alt text-base md:text-lg mb-1 group-hover:scale-110 transition-transform" aria-hidden="true"></i>
+                    <span class="text-[10px] font-mono tracking-wider font-bold uppercase">Notes</span>
+                </a>
+
                 <a href="/contact?lang={{ lang }}" class="group flex flex-col items-center justify-center text-slate-400 hover:text-indigo-400 transition-colors cursor-pointer">
                     <i class="fas fa-paper-plane text-base md:text-lg mb-1 group-hover:scale-110 transition-transform" aria-hidden="true"></i>
                     <span class="text-[10px] font-mono tracking-wider font-bold uppercase">Contact</span>
@@ -178,7 +183,13 @@
                                         </div>
 
                                         <!-- JUDUL & DESKRIPSI -->
-                                        <h3 class="font-display text-base font-bold text-white group-hover:text-indigo-400 transition-colors mb-2">{{ project.title }}</h3>
+                                        <h3 class="font-display text-base font-bold text-white group-hover:text-indigo-400 transition-colors mb-2">
+                                            {% if project.slug %}
+                                            <a href="/showcase/{{ project.slug }}?lang={{ lang }}" class="hover:underline">{{ project.title }}</a>
+                                            {% else %}
+                                            {{ project.title }}
+                                            {% endif %}
+                                        </h3>
 
                                         <p class="theme-text-body text-sm text-slate-300 leading-relaxed font-sans mb-4">
                                             {{ project.challenge_id if lang == 'id' else project.challenge_en }}
@@ -206,6 +217,13 @@
                                         <a href="{{ project.live_url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ ui.btn_demo }} {{ project.title }}" title="{{ ui.btn_demo }}"
                                            class="theme-secondary-btn px-3 py-2 bg-slate-800/80 hover:bg-slate-700 text-slate-200 border border-slate-700/60 rounded-xl transition-colors flex items-center cursor-pointer text-xs">
                                             <i class="fas fa-external-link-alt text-[11px]" aria-hidden="true"></i>
+                                        </a>
+                                        {% endif %}
+
+                                        {% if project.slug %}
+                                        <a href="/showcase/{{ project.slug }}?lang={{ lang }}"
+                                           class="theme-secondary-btn px-3 py-2 bg-slate-800/80 hover:bg-slate-700 text-slate-200 border border-slate-700/60 rounded-xl transition-colors flex items-center cursor-pointer text-xs">
+                                            <i class="fas fa-book-open text-[10px] mr-1.5" aria-hidden="true"></i> {{ 'Detail' if lang == 'id' else 'Case Study' }}
                                         </a>
                                         {% endif %}
 
