@@ -894,23 +894,51 @@ def get_visitor_location(ip_address):
     if not app.config.get("GEOLOCATION_ENABLED", True):
         return "Unknown Location"
 
-    try:
-        headers = {"User-Agent": "Mozilla/5.0"}
-        response = requests.get(f"https://ipapi.co/{ip_str}/json/", headers=headers, timeout=1.5)
-        if response.status_code == 200:
+    # Prioritas 1: Header Cloudflare gratis (0 latency, tanpa outbound HTTP)
+    cf_country = clean_text(request.headers.get("CF-IPCountry") or "", max_len=10)
+    cf_city = clean_text(request.headers.get("CF-IPCity") or "", max_len=45)
+    if cf_country and cf_country not in {"XX", "T1"}:
+        loc = f"{cf_city}, {cf_country}" if cf_city else cf_country
+        _cache_ip_location(ip_str, loc)
+        return loc
+
+    # Prioritas 2: Fallback multi-provider (tahan jika ipapi.co terkena limit 429)
+    headers = {"User-Agent": "Mozilla/5.0"}
+    providers = [
+        (f"https://ipwho.is/{ip_str}", "ipwhois"),
+        (f"http://ip-api.com/json/{ip_str}?fields=status,country,city", "ipapi_com"),
+        (f"https://ipapi.co/{ip_str}/json/", "ipapi_co"),
+    ]
+    for url, kind in providers:
+        try:
+            response = requests.get(url, headers=headers, timeout=1.5)
+            if response.status_code != 200:
+                continue
             data = response.json()
-            if data.get("error"):
-                return "Private IP"
-            city = clean_text(data.get("city") or "Unknown City", max_len=45) or "Unknown City"
-            country = (
-                clean_text(data.get("country_name") or "Unknown Country", max_len=45)
-                or "Unknown Country"
-            )
-            loc = f"{city}, {country}"
-            _cache_ip_location(ip_str, loc)
-            return loc
-    except Exception:
-        pass
+            if kind == "ipwhois":
+                if not data.get("success"):
+                    continue
+                city = data.get("city")
+                country = data.get("country")
+            elif kind == "ipapi_com":
+                if data.get("status") != "success":
+                    continue
+                city = data.get("city")
+                country = data.get("country")
+            else:
+                if data.get("error"):
+                    continue
+                city = data.get("city")
+                country = data.get("country_name")
+
+            if city or country:
+                safe_city = clean_text(city or "Unknown City", max_len=45) or "Unknown City"
+                safe_country = clean_text(country or "Unknown Country", max_len=45) or "Unknown Country"
+                loc = f"{safe_city}, {safe_country}"
+                _cache_ip_location(ip_str, loc)
+                return loc
+        except Exception:
+            continue
 
     return "Unknown Location"
 
