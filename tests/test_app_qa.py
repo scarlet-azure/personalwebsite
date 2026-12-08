@@ -886,6 +886,99 @@ class PortfolioSecurityAndQATestCase(unittest.TestCase):
         self.assertEqual(len(exported["web_projects"]), 1)
         self.assertEqual(len(exported["notes"]), 2)
 
+    # ==================== 9. CLOUDFLARE TURNSTILE EXISTING-WIDGET VERIFICATION ====================
+    def test_turnstile_existing_widget_action_hostname_and_replay(self):
+        from unittest.mock import MagicMock
+
+        contact_page = self.client.get("/contact")
+        contact_html = contact_page.data.decode("utf-8")
+        self.assertIn('data-sitekey="0x4AAAAAAD0LM9HHwL8_4Afh"', contact_html)
+        self.assertIn('data-action="contact_submit"', contact_html)
+        csrf = self._extract_csrf(contact_page.data)
+
+        self.app.config["TURNSTILE_ENABLED"] = True
+        base_form = {
+            "name": "Daniel",
+            "email": "daniel@example.com",
+            "subject": "Turnstile Test",
+            "message": "Testing Turnstile end-to-end.",
+        }
+
+        with patch.dict(os.environ, {"TURNSTILE_SECRET_KEY": "test-turnstile-secret"}, clear=False), patch(
+            "app.send_email_notification", return_value=True
+        ):
+            # 1. Valid token -> 200 OK
+            ok_resp = MagicMock()
+            ok_resp.json.return_value = {
+                "success": True,
+                "action": "contact_submit",
+                "hostname": "danielsetiawan.com",
+            }
+            with patch("app.requests.post", return_value=ok_resp) as mock_post:
+                r_ok = self.client.post(
+                    "/contact/submit",
+                    headers={"X-CSRFToken": csrf},
+                    data={**base_form, "cf-turnstile-response": "valid-token-123"},
+                )
+                self.assertEqual(r_ok.status_code, 200)
+                sent_data = mock_post.call_args.kwargs["data"]
+                self.assertIn("idempotency_key", sent_data)
+                self.assertEqual(sent_data["secret"], "test-turnstile-secret")
+
+            # 2. Replay same token (Cloudflare returns timeout-or-duplicate) -> 400
+            replay_resp = MagicMock()
+            replay_resp.json.return_value = {
+                "success": False,
+                "error-codes": ["timeout-or-duplicate"],
+            }
+            with patch("app.requests.post", return_value=replay_resp):
+                r_replay = self.client.post(
+                    "/contact/submit",
+                    headers={"X-CSRFToken": csrf},
+                    data={**base_form, "cf-turnstile-response": "valid-token-123"},
+                )
+                self.assertEqual(r_replay.status_code, 400)
+
+            # 3. Action mismatch -> 400
+            bad_action = MagicMock()
+            bad_action.json.return_value = {
+                "success": True,
+                "action": "wrong_action",
+                "hostname": "danielsetiawan.com",
+            }
+            with patch("app.requests.post", return_value=bad_action):
+                r_act = self.client.post(
+                    "/contact/submit",
+                    headers={"X-CSRFToken": csrf},
+                    data={**base_form, "cf-turnstile-response": "tok-2"},
+                )
+                self.assertEqual(r_act.status_code, 400)
+
+            # 4. Hostname mismatch -> 400
+            bad_host = MagicMock()
+            bad_host.json.return_value = {
+                "success": True,
+                "action": "contact_submit",
+                "hostname": "evil.example.com",
+            }
+            with patch("app.requests.post", return_value=bad_host):
+                r_host = self.client.post(
+                    "/contact/submit",
+                    headers={"X-CSRFToken": csrf},
+                    data={**base_form, "cf-turnstile-response": "tok-3"},
+                )
+                self.assertEqual(r_host.status_code, 400)
+
+            # 5. Oversized token (>2048 chars) -> 400
+            r_big = self.client.post(
+                "/contact/submit",
+                headers={"X-CSRFToken": csrf},
+                data={**base_form, "cf-turnstile-response": "x" * 2050},
+            )
+            self.assertEqual(r_big.status_code, 400)
+
+        self.app.config["TURNSTILE_ENABLED"] = False
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

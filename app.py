@@ -113,11 +113,19 @@ app.config["REMEMBER_COOKIE_SAMESITE"] = "Lax"
 app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(hours=8)
 app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024  # Batas upload maksimal 5 MB
 app.config["UPLOAD_FOLDER"] = UPLOAD_DIR
-app.config["TURNSTILE_SITE_KEY"] = os.getenv("TURNSTILE_SITE_KEY", "0x4AAAAAADnBgEe4-SRYD2NR")
+app.config["TURNSTILE_SITE_KEY"] = os.getenv("TURNSTILE_SITE_KEY", "0x4AAAAAAD0LM9HHwL8_4Afh")
 app.config["TURNSTILE_ENABLED"] = os.getenv("TURNSTILE_ENABLED", "true").strip().lower() in {
     "1",
     "true",
     "yes",
+}
+app.config["TURNSTILE_ALLOWED_HOSTNAMES"] = {
+    h.strip().lower()
+    for h in os.getenv(
+        "TURNSTILE_ALLOWED_HOSTNAMES",
+        "danielsetiawan.com,www.danielsetiawan.com,localhost,127.0.0.1",
+    ).split(",")
+    if h.strip()
 }
 app.config["CSRF_ENABLED"] = True
 app.config["GEOLOCATION_ENABLED"] = os.getenv("GEOLOCATION_ENABLED", "true").strip().lower() in {
@@ -2724,12 +2732,12 @@ def contact_submit():
         msg = "Format email tidak valid." if lang == "id" else "Invalid email format."
         return jsonify({"status": "error", "message": msg}), 400
 
-    # Fix: baca TURNSTILE_SECRET_KEY atau TURNSTILE_SECRET & FAIL-CLOSED saat error!
+    # Verifikasi Cloudflare Turnstile (canonical siteverify: fail-closed + action + hostname + idempotency_key)
     turnstile_secret = (
         os.getenv("TURNSTILE_SECRET_KEY") or os.getenv("TURNSTILE_SECRET") or ""
     ).strip()
     if app.config.get("TURNSTILE_ENABLED", True) and turnstile_secret:
-        if not turnstile_token:
+        if not turnstile_token or len(turnstile_token) > 2048:
             msg = (
                 "Harap selesaikan verifikasi keamanan."
                 if lang == "id"
@@ -2743,14 +2751,41 @@ def contact_submit():
                     "secret": turnstile_secret,
                     "response": turnstile_token,
                     "remoteip": client_ip,
+                    "idempotency_key": str(uuid.uuid4()),
                 },
                 timeout=5,
             ).json()
+
             if not verify_res.get("success"):
+                app.logger.warning(
+                    "Turnstile verification failed: error-codes=%s",
+                    verify_res.get("error-codes"),
+                )
                 msg = (
                     "Verifikasi keamanan gagal, silakan coba lagi."
                     if lang == "id"
                     else "Security verification failed, please try again."
+                )
+                return jsonify({"status": "error", "message": msg}), 400
+
+            returned_action = (verify_res.get("action") or "").strip()
+            if returned_action and returned_action != "contact_submit":
+                app.logger.warning("Turnstile action mismatch: %s", returned_action)
+                msg = (
+                    "Verifikasi keamanan tidak cocok, silakan muat ulang halaman."
+                    if lang == "id"
+                    else "Security verification mismatch, please reload and try again."
+                )
+                return jsonify({"status": "error", "message": msg}), 400
+
+            returned_host = (verify_res.get("hostname") or "").strip().lower()
+            allowed_hosts = app.config.get("TURNSTILE_ALLOWED_HOSTNAMES") or set()
+            if returned_host and allowed_hosts and returned_host not in allowed_hosts:
+                app.logger.warning("Turnstile hostname mismatch: %s", returned_host)
+                msg = (
+                    "Verifikasi domain keamanan gagal."
+                    if lang == "id"
+                    else "Security domain verification failed."
                 )
                 return jsonify({"status": "error", "message": msg}), 400
         except Exception:

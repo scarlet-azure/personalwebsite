@@ -193,7 +193,7 @@
 
                             <!-- TURNSTILE CONTAINER -->
                             <div class="my-4 min-h-[65px] flex justify-start">
-                                <div id="turnstile-widget" class="cf-turnstile" data-sitekey="{{ turnstile_site_key }}" data-theme="auto" data-mode="managed"></div>
+                                <div id="turnstile-widget" class="cf-turnstile" data-sitekey="{{ turnstile_site_key }}" data-action="contact_submit" data-theme="auto" data-mode="managed"></div>
                             </div>
 
                             <div id="form-status" role="status" aria-live="polite" class="hidden text-xs font-mono p-3 rounded-xl transition-all"></div>
@@ -280,6 +280,10 @@
                 } else {
                     statusDiv.classList.add('bg-rose-500/10', 'text-rose-400');
                     statusDiv.textContent = res.body.message;
+                    // Token Turnstile bersifat sekali pakai; reset agar user bisa mencoba lagi
+                    if (typeof turnstile !== 'undefined') {
+                        turnstile.reset();
+                    }
                 }
             })
             .catch(() => {
