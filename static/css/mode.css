@@ -1,193 +1,214 @@
 /* ==========================================================================
-   GLOBAL THEME PANEL SWITCHER - HIGH CONTRAST REVISION
+   GLOBAL THEME PANEL SWITCHER - HIGH CONTRAST & ACCESSIBLE LIGHT MODE
    ========================================================================== */
 
 /* --------------------------------------------------------------------------
    A. HALAMAN UTAMA / HOMEPAGE HUB
    -------------------------------------------------------------------------- */
-html[data-theme="light"] body { 
-    background-color: #f8fafc !important; 
-    color: #0f172a !important; 
+html[data-theme="light"] body {
+    background-color: #f8fafc !important;
+    color: #0f172a !important;
 }
 
-html[data-theme="light"] .theme-card { 
-    background-color: #ffffff !important; 
-    border-color: #e2e8f0 !important; 
-    box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.05), 0 10px 10px -5px rgba(15, 23, 42, 0.02) !important; 
+html[data-theme="light"] .theme-card {
+    background-color: #ffffff !important;
+    border-color: #e2e8f0 !important;
+    box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.06), 0 10px 10px -5px rgba(15, 23, 42, 0.03) !important;
 }
 
-html[data-theme="light"] .theme-text-main { 
-    color: #0f172a !important; 
+html[data-theme="light"] .theme-text-main {
+    color: #0f172a !important;
 }
 
-html[data-theme="light"] .theme-text-role { 
-    color: #4f46e5 !important; 
+html[data-theme="light"] .theme-text-role {
+    color: #4338ca !important;
     font-weight: 600 !important;
 }
 
-html[data-theme="light"] .theme-text-sub { 
-    color: #475569 !important; 
-}
-
-html[data-theme="light"] .theme-btn-toggle { 
-    background-color: #f1f5f9 !important; 
-    border-color: #cbd5e1 !important; 
+html[data-theme="light"] .theme-text-sub {
     color: #334155 !important;
 }
 
-html[data-theme="light"] .theme-link-ext { 
-    background-color: #f1f5f9 !important; 
-    color: #1e293b !important; 
-    border: 1px solid #e2e8f0 !important;
+html[data-theme="light"] .theme-btn-toggle {
+    background-color: #f1f5f9 !important;
+    border-color: #cbd5e1 !important;
+    color: #334155 !important;
 }
 
-html[data-theme="light"] .theme-link-ext:hover { 
-    background-color: #e2e8f0 !important; 
-    color: #4f46e5 !important; 
-    border-color: #c7d2fe !important;
+html[data-theme="light"] .theme-link-ext {
+    background-color: #f8fafc !important;
+    color: #0f172a !important;
+    border: 1px solid #cbd5e1 !important;
 }
 
-html[data-theme="light"] .theme-link-ext i { 
-    color: #4f46e5 !important; 
+html[data-theme="light"] .theme-link-ext:hover {
+    background-color: #eef2ff !important;
+    color: #3730a3 !important;
+    border-color: #a5b4fc !important;
 }
 
-html[data-theme="light"] .theme-link-ext span { 
+html[data-theme="light"] .theme-link-ext .theme-link-icon {
+    background-color: #e2e8f0 !important;
+    color: #4338ca !important;
+}
+
+html[data-theme="light"] .theme-link-ext span.theme-link-title {
+    color: #0f172a !important;
+}
+
+html[data-theme="light"] .theme-link-ext:hover span.theme-link-title {
+    color: #3730a3 !important;
+}
+
+html[data-theme="light"] .theme-link-ext p {
+    color: #475569 !important;
+}
+
+/* --------------------------------------------------------------------------
+   B. SIDEBAR, MAIN CONTENT, RESUME, SHOWCASE, & CONTACT
+   -------------------------------------------------------------------------- */
+html[data-theme="light"] .theme-sidebar {
+    background-color: #ffffff !important;
+    border-color: #e2e8f0 !important;
+}
+
+html[data-theme="light"] .theme-main-content {
+    background-color: #f8fafc !important;
+}
+
+html[data-theme="light"] .theme-btn-box {
+    background-color: #ffffff !important;
+    border-color: #cbd5e1 !important;
+    color: #334155 !important;
+}
+
+html[data-theme="light"] .theme-border-divider {
+    border-color: #e2e8f0 !important;
+}
+
+html[data-theme="light"] .theme-title-main,
+html[data-theme="light"] main h1,
+html[data-theme="light"] main h2,
+html[data-theme="light"] main h3,
+html[data-theme="light"] main h4 {
+    color: #0f172a !important;
+}
+
+html[data-theme="light"] .theme-title-sub {
+    color: #4338ca !important;
+}
+
+html[data-theme="light"] .theme-text-muted,
+html[data-theme="light"] .theme-text-muted span {
+    color: #475569 !important;
+}
+
+html[data-theme="light"] main p.text-slate-400,
+html[data-theme="light"] main p.text-slate-300,
+html[data-theme="light"] .theme-text-body {
+    color: #334155 !important;
+}
+
+html[data-theme="light"] .theme-bento-box {
+    background-color: #ffffff !important;
+    border-color: #e2e8f0 !important;
+    box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.06) !important;
+}
+
+html[data-theme="light"] .theme-badge,
+html[data-theme="light"] main span.bg-slate-800\/50,
+html[data-theme="light"] main span.bg-slate-800\/60 {
+    background-color: #f1f5f9 !important;
     color: #1e293b !important;
+    border-color: #cbd5e1 !important;
 }
 
-html[data-theme="light"] .theme-link-ext:hover span { 
-    color: #4f46e5 !important;
+html[data-theme="light"] .theme-badge-period,
+html[data-theme="light"] main span.bg-slate-800\/80 {
+    background-color: #eff6ff !important;
+    color: #1d4ed8 !important;
+    border-color: #bfdbfe !important;
 }
 
-/* --------------------------------------------------------------------------
-   B. HALAMAN RESUME INTERAKTIF
-   -------------------------------------------------------------------------- */
-html[data-theme="light"] .theme-sidebar { 
-    background-color: #ffffff !important; 
-    border-color: #e2e8f0 !important; 
+html[data-theme="light"] .theme-timeline-node {
+    background-color: #ffffff !important;
+    border-color: #4f46e5 !important;
 }
 
-html[data-theme="light"] .theme-main-content { 
-    background-color: #f8fafc !important; 
+/* Progress bar track & skill name di Light Mode */
+html[data-theme="light"] .theme-progress-track {
+    background-color: #e2e8f0 !important;
 }
 
-html[data-theme="light"] .theme-btn-box { 
-    background-color: #ffffff !important; 
-    border-color: #cbd5e1 !important; 
-    color: #334155 !important; 
+html[data-theme="light"] .theme-skill-name {
+    color: #0f172a !important;
 }
 
-html[data-theme="light"] .theme-border-divider { 
-    border-color: #e2e8f0 !important; 
+/* Showcase Filter Buttons & Secondary Action Buttons di Light Mode */
+html[data-theme="light"] .filter-btn:not(.active) {
+    background-color: #ffffff !important;
+    color: #334155 !important;
+    border-color: #cbd5e1 !important;
 }
 
-html[data-theme="light"] .theme-title-main { 
-    color: #0f172a !important; 
+html[data-theme="light"] .filter-btn:not(.active):hover {
+    background-color: #eef2ff !important;
+    color: #3730a3 !important;
 }
 
-html[data-theme="light"] .theme-title-sub { 
-    color: #4f46e5 !important; 
+html[data-theme="light"] .theme-secondary-btn {
+    background-color: #f1f5f9 !important;
+    color: #1e293b !important;
+    border-color: #cbd5e1 !important;
 }
 
-html[data-theme="light"] .theme-text-muted { 
-    color: #475569 !important; 
+html[data-theme="light"] .theme-secondary-btn:hover {
+    background-color: #e2e8f0 !important;
+    color: #0f172a !important;
 }
 
-html[data-theme="light"] .theme-text-body { 
-    color: #1e293b !important; 
-}
-
-html[data-theme="light"] .theme-bento-box { 
-    background-color: #ffffff !important; 
-    border-color: #e2e8f0 !important; 
-    box-shadow: 0 4px 6px -1px rgba(0,0,0,0.03), 0 2px 4px -1px rgba(0,0,0,0.02) !important; 
-}
-
-html[data-theme="light"] .theme-badge { 
-    background-color: #f1f5f9 !important; 
-    color: #334155 !important; 
-    border: 1px solid #e2e8f0 !important;
-    font-weight: 500 !important;
-}
-
-html[data-theme="light"] .theme-badge-period { 
-    background-color: #eff6ff !important; 
-    color: #1d4ed8 !important; 
-    border: 1px solid #bfdbfe !important; 
-}
-
-html[data-theme="light"] .theme-timeline-node { 
-    background-color: #ffffff !important; 
-    border-color: #4f46e5 !important; 
+html[data-theme="light"] .theme-thumb-bg {
+    background-color: #f1f5f9 !important;
+    border-color: #e2e8f0 !important;
 }
 
 /* --------------------------------------------------------------------------
-   C. ORNAMEN GLOBAL UTILS
+   C. FORM INPUTS & LABELS (CONTACT PAGE) DI LIGHT MODE
    -------------------------------------------------------------------------- */
-html[data-theme="light"] .theme-logo { 
-    filter: invert(1) brightness(0.2) !important; 
+html[data-theme="light"] main label {
+    color: #334155 !important;
 }
 
-html[data-theme="light"] .theme-dot { 
-    border-color: #ffffff !important; 
+html[data-theme="light"] main input,
+html[data-theme="light"] main textarea {
+    color: #0f172a !important;
+    background-color: #f8fafc !important;
+    border-color: #cbd5e1 !important;
 }
 
-/* Aturan tambahan untuk menjamin teks kontras di Light Mode halaman kontak */
-html[data-theme="light"] .class-target-title {
-    color: #0f172a !important; /* Warna Slate 900 tegap */
+html[data-theme="light"] main input::placeholder,
+html[data-theme="light"] main textarea::placeholder {
+    color: #64748b !important;
 }
 
-html[data-theme="light"] input, 
-html[data-theme="light"] textarea {
-    color: #1e293b !important; /* Memastikan teks ketikan berwarna gelap tebal */
-    background-color: #f8fafc !important; /* Latar belakang input abu-abu sangat bersih */
+/* --------------------------------------------------------------------------
+   D. ORNAMEN GLOBAL UTILS & FOOTER
+   -------------------------------------------------------------------------- */
+html[data-theme="light"] .theme-logo {
+    filter: invert(1) brightness(0.15) !important;
 }
 
-/* ==========================================================================
-   PERBAIKAN KONTRAS TINGGI LIGHT MODE (Halaman Resume & Kontak)
-   ========================================================================== */
+html[data-theme="light"] .theme-dot {
+    border-color: #ffffff !important;
+}
 
-html[data-theme="light"] {
-    /* Koreksi Judul Utama & Sub-Judul Besar */
-    .font-display.text-white,
-    h1.text-white,
-    .theme-title-main,
-    h1, h2, h3, h4 {
-        color: #0f172a !important; /* Slate 900: Sangat gelap & tajam */
-    }
+html[data-theme="light"] .theme-footer {
+    color: #475569 !important;
+}
 
-    /* Koreksi Teks Deskripsi / Paragraph Tubuh */
-    .theme-text-body,
-    p.text-slate-400,
-    p.text-slate-300 {
-        color: #334155 !important; /* Slate 700: Abu-abu gelap profesional */
-    }
-
-    /* Koreksi Informasi Kontak Kecil di Bawah Nama */
-    .theme-text-muted,
-    .theme-text-muted span {
-        color: #475569 !important; /* Slate 600 */
-    }
-
-    /* Koreksi Kotak Bento (Bento Cards) & Progress Bar Container */
-    .theme-bento-box {
-        background-color: #ffffff !important;
-        border-color: #e2e8f0 !important; /* Border abu-abu tipis bersih */
-        box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05) !important;
-    }
-
-    /* Koreksi Tag Keahlian Kecil (Tech Stack Badges) di Bawah Pekerjaan */
-    .theme-badge,
-    span.bg-slate-800\/50 {
-        background-color: #f1f5f9 !important; /* Latar belakang abu-abu sangat terang */
-        color: #1e293b !important; /* Teks Slate 800 */
-        border-color: #cbd5e1 !important;
-    }
-
-    /* Koreksi Badge Periode Kerja (Tanggal di Sebelah Kanan) */
-    span.bg-slate-800\/80 {
-        background-color: #e2e8f0 !important;
-        color: #334155 !important;
-        border-color: #cbd5e1 !important;
-    }
+/* Pastikan teks di tombol gradien utama selalu putih */
+html[data-theme="light"] .theme-primary-cta,
+html[data-theme="light"] .theme-primary-cta span,
+html[data-theme="light"] .theme-primary-cta p {
+    color: #ffffff !important;
 }

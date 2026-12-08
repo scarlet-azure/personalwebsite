@@ -11,6 +11,18 @@ ENV/
 # Database SQLite (Jangan sampai ikut ke-upload)
 instance/
 *.db
+*.sqlite
+*.sqlite3
 
 # Environment Variables / Kunci Rahasia
 .env
+.env.*
+!.env.example
+
+# User Uploads (Jangan commit file produksi/upload lokal)
+static/uploads/*
+!static/uploads/.gitkeep
+
+# OS & Editor Artifacts
+.DS_Store
+Thumbs.db
