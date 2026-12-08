@@ -10,6 +10,7 @@ services:
     env_file:
       - .env
     environment:
+      - HOME=/tmp
       - INSTANCE_DIR=/app/instance
       - UPLOAD_DIR=/app/static/uploads
       - SESSION_COOKIE_SECURE=true
