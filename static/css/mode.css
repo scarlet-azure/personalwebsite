@@ -4,45 +4,47 @@
    ========================================================================== */
 
 :root {
-    --bg: #111315;
-    --sidebar-bg: #0d0f11;
-    --surface: #181b1f;
-    --surface-2: #20242a;
-    --border: #2a3038;
-    --border-strong: #3a424d;
-    --ink: #f3f4f6;
-    --ink-2: #cbd2da;
-    --muted: #8f9ba8;
+    --bg: #0f1115;
+    --sidebar-bg: #0b0d10;
+    --surface: #171a21;
+    --surface-2: #222732;
+    --border: #2f3644;
+    --border-strong: #465066;
+    --ink: #f8fafc;
+    --ink-2: #d6dde6;
+    --muted: #9aa6b5;
     --accent: #0d9488;
     --accent-hover: #14b8a6;
     --accent-ink: #2dd4bf;
-    --accent-soft: rgba(13, 148, 136, 0.14);
-    --accent-border: rgba(45, 212, 191, 0.28);
-    --danger-bg: rgba(225, 29, 72, 0.12);
+    --accent-soft: rgba(13, 148, 136, 0.16);
+    --accent-border: rgba(45, 212, 191, 0.34);
+    --surface-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    --danger-bg: rgba(225, 29, 72, 0.15);
     --danger-ink: #fda4af;
-    --ok-bg: rgba(16, 185, 129, 0.12);
+    --ok-bg: rgba(16, 185, 129, 0.15);
     --ok-ink: #6ee7b7;
 }
 
 html[data-theme="light"] {
-    --bg: #f6f5f1;
+    --bg: #f0eee8;
     --sidebar-bg: #ffffff;
     --surface: #ffffff;
-    --surface-2: #efece4;
-    --border: #ddd8cc;
-    --border-strong: #c5bfb0;
-    --ink: #141619;
-    --ink-2: #343a40;
-    --muted: #57606a;
+    --surface-2: #e7e4dc;
+    --border: #cfc9bc;
+    --border-strong: #9e9789;
+    --ink: #0f1419;
+    --ink-2: #27303a;
+    --muted: #4b5563;
     --accent: #0f766e;
     --accent-hover: #115e59;
     --accent-ink: #0f766e;
-    --accent-soft: rgba(15, 118, 110, 0.09);
-    --accent-border: rgba(15, 118, 110, 0.26);
-    --danger-bg: #fff1f2;
+    --accent-soft: rgba(15, 118, 110, 0.11);
+    --accent-border: rgba(15, 118, 110, 0.34);
+    --surface-shadow: 0 2px 8px rgba(15, 20, 25, 0.06);
+    --danger-bg: #ffe4e6;
     --danger-ink: #be123c;
-    --ok-bg: #ecfdf5;
-    --ok-ink: #047857;
+    --ok-bg: #d1fae5;
+    --ok-ink: #065f46;
 }
 
 /* Base surfaces & typography */
@@ -59,6 +61,7 @@ body {
 .ds-surface {
     background-color: var(--surface);
     border: 1px solid var(--border);
+    box-shadow: var(--surface-shadow);
 }
 
 .ds-surface-2 {
@@ -76,9 +79,15 @@ body {
 .ds-accent { color: var(--accent-ink); }
 
 /* Primary & Secondary Buttons — single consistent system */
+.ds-btn-primary,
+.ds-btn-primary span,
+.ds-btn-primary p,
+.ds-btn-primary i {
+    color: #ffffff;
+}
+
 .ds-btn-primary {
     background-color: var(--accent);
-    color: #ffffff;
     border: 1px solid transparent;
     transition: background-color 160ms ease, transform 160ms ease;
 }

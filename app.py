@@ -711,6 +711,17 @@ def generate_csrf_token():
 app.jinja_env.globals["csrf_token"] = generate_csrf_token
 
 
+def asset_version(filename):
+    """Cache-busting otomatis berbasis mtime agar browser tidak memakai CSS/JS lama dari cache 30d Nginx."""
+    try:
+        return int(os.path.getmtime(os.path.join(BASE_DIR, "static", filename)))
+    except OSError:
+        return 1
+
+
+app.jinja_env.globals["asset_version"] = asset_version
+
+
 def is_json_preferred():
     if request.path.startswith("/api/"):
         return True

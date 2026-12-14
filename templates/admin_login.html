@@ -9,7 +9,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&family=Inter:wght@400;500&display=swap" rel="stylesheet">
     <link rel="icon" href="{{ url_for('static', filename='images/favicon.png') }}" type="image/png">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/mode.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/mode.css', v=asset_version('css/mode.css')) }}">
 </head>
 <body class="min-h-screen flex items-center justify-center p-4 font-sans">
     <main class="ds-surface w-full max-w-md p-8 rounded-2xl">
