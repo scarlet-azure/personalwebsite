@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="{{ current_lang }}" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Daniel Setiawan{% endblock %}</title>
+    <meta name="description" content="{% block meta_desc %}Portofolio Daniel Setiawan{% endblock %}">
+    <meta name="author" content="Daniel Setiawan">
+    <meta name="robots" content="index, follow">
+
+    <meta property="og:title" content="{% block og_title %}{{ self.title() }}{% endblock %}">
+    <meta property="og:description" content="{% block og_desc %}{{ self.meta_desc() }}{% endblock %}">
+    <meta property="og:image" content="{{ url_for('static', filename='images/profile-photo-daniel-setiawan.jpg', _external=True) }}">
+    <meta property="og:url" content="{{ request.url }}">
+    <meta property="og:type" content="{% block og_type %}website{% endblock %}">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/theme">
+        @theme {
+            --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            --font-display: 'Plus Jakarta Sans', -apple-system, sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
+    </style>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" href="{{ url_for('static', filename='images/favicon.png') }}" type="image/png">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/mode.css') }}">
+
+    <link rel="alternate" hreflang="id" href="{{ request.base_url }}?lang=id" />
+    <link rel="alternate" hreflang="en" href="{{ request.base_url }}?lang=en" />
+    <link rel="alternate" hreflang="x-default" href="{{ request.base_url }}?lang=id" />
+
+    {% block extra_head %}{% endblock %}
+
+    <script>
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+    </script>
+</head>
+<body class="min-h-screen font-sans m-0 p-0 transition-colors duration-200">
+    <a href="#main-content" class="skip-link">{{ 'Langsung ke konten utama' if current_lang == 'id' else 'Skip to main content' }}</a>
+
+    <div class="w-full min-h-screen flex flex-col md:flex-row">
+        <!-- SIDEBAR NAVIGASI TERPADU -->
+        <nav aria-label="Navigasi Utama" class="ds-sidebar w-full md:w-24 border-b md:border-b-0 md:border-r text-center py-3 md:py-8 flex md:flex-col justify-between md:justify-start items-center px-5 md:px-0 shrink-0 z-30">
+            <div class="mb-0 md:mb-10 flex justify-center">
+                <a href="/?lang={{ current_lang }}" aria-label="Kembali ke beranda" class="ds-nav-link inline-flex items-center justify-center min-h-[40px] min-w-[40px]">
+                    <img class="theme-logo h-7 w-auto object-contain opacity-90" src="{{ url_for('static', filename='images/logo-daniel-setiawan-white.png') }}" alt="Logo Daniel Setiawan">
+                </a>
+            </div>
+
+            {% set nav_items = [
+                ('hub', '/?lang=' ~ current_lang, 'fas fa-th-large', 'Hub'),
+                ('resume', '/resume?lang=' ~ current_lang, 'fas fa-file-alt', 'Resume'),
+                ('showcase', '/showcase?lang=' ~ current_lang, 'fas fa-layer-group', 'Works'),
+                ('notes', '/notes?lang=' ~ current_lang, 'fas fa-feather-alt', 'Notes'),
+                ('contact', '/contact?lang=' ~ current_lang, 'fas fa-paper-plane', 'Contact'),
+            ] %}
+            <div class="flex items-center gap-3 sm:gap-5 md:flex-col md:space-y-4 md:gap-0 md:w-full">
+                {% for key, href, icon, label in nav_items %}
+                    {% if active_nav == key %}
+                    <a href="{{ href }}" aria-current="page" class="ds-nav-active flex flex-col items-center justify-center border-b-2 md:border-b-0 md:border-r-2 px-2.5 py-1.5 md:py-2.5 md:w-full min-h-[44px]">
+                        <i class="{{ icon }} text-sm md:text-base mb-1" aria-hidden="true"></i>
+                        <span class="text-[10px] font-mono tracking-wider font-bold uppercase">{{ label }}</span>
+                    </a>
+                    {% else %}
+                    <a href="{{ href }}" class="ds-nav-link flex flex-col items-center justify-center px-2 py-1.5 md:py-2.5 md:w-full min-h-[44px]">
+                        <i class="{{ icon }} text-sm md:text-base mb-1" aria-hidden="true"></i>
+                        <span class="text-[10px] font-mono tracking-wider font-bold uppercase">{{ label }}</span>
+                    </a>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        </nav>
+
+        <!-- KONTEN UTAMA -->
+        <main id="main-content" class="flex-1 p-5 sm:p-8 md:p-12 min-h-screen min-w-0">
+            <div class="{% block container_width %}max-w-3xl{% endblock %} mx-auto flex flex-col justify-between h-full w-full">
+                <div class="w-full">
+                    <!-- TOP BAR -->
+                    <div class="no-print w-full flex items-center justify-between gap-3 mb-10">
+                        <a href="{% block back_href %}/?lang={{ current_lang }}{% endblock %}" class="ds-muted hover:text-[var(--accent-ink)] inline-flex items-center gap-2 text-xs uppercase tracking-wider font-mono font-bold min-h-[40px] transition-colors">
+                            <i class="fas fa-arrow-left" aria-hidden="true"></i>
+                            <span>{% block back_label %}{{ 'Beranda' if current_lang == 'id' else 'Home' }}{% endblock %}</span>
+                        </a>
+
+                        {% block topbar_center %}{% endblock %}
+
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="toggleTheme()" aria-label="Ganti tema gelap atau terang"
+                                    class="ds-btn-secondary w-10 h-10 rounded-lg flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500">
+                                <i id="theme-icon" class="fas fa-moon text-xs" aria-hidden="true"></i>
+                            </button>
+                            <a href="?lang={{ 'en' if current_lang == 'id' else 'id' }}"
+                               aria-label="{{ 'Switch to English' if current_lang == 'id' else 'Ubah ke Bahasa Indonesia' }}"
+                               class="ds-btn-secondary px-3 h-10 rounded-lg inline-flex items-center justify-center text-xs font-mono font-bold uppercase focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500">
+                                {{ 'EN' if current_lang == 'id' else 'ID' }}
+                            </a>
+                        </div>
+                    </div>
+
+                    {% block content %}{% endblock %}
+                </div>
+
+                <footer class="ds-divider ds-muted w-full pt-6 mt-12 border-t text-xs font-mono flex justify-between items-center gap-4">
+                    <div>&copy; 2026 Daniel Setiawan</div>
+                    <div>Jakarta, Indonesia</div>
+                </footer>
+            </div>
+        </main>
+    </div>
+
+    {% block modals %}{% endblock %}
+
+    <button id="back-to-top" type="button" onclick="scrollToTop()" aria-label="Kembali ke atas"
+            class="no-print ds-btn-primary fixed bottom-6 right-6 w-11 h-11 rounded-lg flex items-center justify-center shadow-md cursor-pointer transition-all duration-200 opacity-0 translate-y-10 pointer-events-none z-40">
+        <i class="fas fa-arrow-up text-xs" aria-hidden="true"></i>
+    </button>
+
+    <script src="{{ url_for('static', filename='js/theme.js') }}" defer></script>
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

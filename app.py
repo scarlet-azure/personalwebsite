@@ -41,13 +41,6 @@ from werkzeug.middleware.proxy_fix import ProxyFix
 from werkzeug.security import check_password_hash, generate_password_hash
 
 try:
-    from sendgrid import SendGridAPIClient
-    from sendgrid.helpers.mail import Content, Email, Mail, To
-    HAS_SENDGRID_SDK = True
-except Exception:
-    HAS_SENDGRID_SDK = False
-
-try:
     from PIL import Image
     HAS_PIL = True
 except Exception:
@@ -170,6 +163,46 @@ def jakarta_now():
     return datetime.now(ZoneInfo("Asia/Jakarta")).replace(tzinfo=None)
 
 
+def _get_lang():
+    lang = request.args.get("lang", "id")
+    return lang if lang in ("id", "en") else "id"
+
+
+def _load_or_new(model_cls, raw_id, label):
+    """Ambil record berdasarkan ID form atau buat baru. Mengembalikan (obj, error_response)."""
+    cleaned = (raw_id or "").strip()
+    if cleaned and cleaned != "new":
+        try:
+            parsed_id = int(cleaned)
+        except ValueError:
+            return None, (jsonify({"status": "error", "message": f"ID {label} tidak valid."}), 400)
+        obj = db.session.get(model_cls, parsed_id)
+        if not obj:
+            return None, (jsonify({"status": "error", "message": f"Data {label} tidak ditemukan."}), 404)
+        return obj, None
+    obj = model_cls()
+    db.session.add(obj)
+    return obj, None
+
+
+def _delete_record(model_cls, record_id, success_msg, image_attr=None):
+    """Helper penghapusan generik untuk seluruh rute delete admin."""
+    obj = db.session.get(model_cls, record_id)
+    if not obj:
+        return jsonify({"status": "error", "message": "Data tidak ditemukan."}), 404
+    try:
+        filename = getattr(obj, image_attr, None) if image_attr else None
+        db.session.delete(obj)
+        db.session.commit()
+        if filename:
+            remove_uploaded_file_safely(filename)
+        return jsonify({"status": "success", "message": success_msg}), 200
+    except Exception:
+        db.session.rollback()
+        app.logger.exception("Gagal menghapus %s id=%s", model_cls.__name__, record_id)
+        return jsonify({"status": "error", "message": "Gagal menghapus data."}), 500
+
+
 # =========================================================================
 # VALIDASI INPUT, URL, PASSWORD, DAN UPLOAD FILE
 # =========================================================================
@@ -210,7 +243,7 @@ def render_safe_markdown(md_text):
         nonlocal para_lines
         if para_lines:
             joined = "<br>".join(format_inline_md(line) for line in para_lines)
-            html_parts.append(f'<p class="theme-text-body text-slate-300 text-sm leading-relaxed mb-4">{joined}</p>')
+            html_parts.append(f'<p class="ds-ink-2 text-sm leading-relaxed mb-4">{joined}</p>')
             para_lines = []
 
     def flush_list():
@@ -223,10 +256,10 @@ def render_safe_markdown(md_text):
         escaped = str(escape(raw_line))
         escaped = re.sub(
             r"`([^`]+)`",
-            r'<code class="px-1.5 py-0.5 rounded bg-slate-800/80 text-indigo-300 font-mono text-xs">\1</code>',
+            r'<code class="ds-tag px-1.5 py-0.5 rounded font-mono text-xs ds-accent">\1</code>',
             escaped,
         )
-        escaped = re.sub(r"\*\*([^*]+)\*\*", r'<strong class="font-semibold text-white">\1</strong>', escaped)
+        escaped = re.sub(r"\*\*([^*]+)\*\*", r'<strong class="font-semibold ds-ink">\1</strong>', escaped)
         escaped = re.sub(r"\*([^*]+)\*", r"<em>\1</em>", escaped)
         return escaped
 
@@ -238,7 +271,7 @@ def render_safe_markdown(md_text):
             if in_code:
                 code_html = str(escape("\n".join(code_lines)))
                 html_parts.append(
-                    f'<pre class="overflow-x-auto rounded-xl bg-slate-950 border border-slate-800 p-4 mb-5 text-xs font-mono text-emerald-300"><code>{code_html}</code></pre>'
+                    f'<pre class="overflow-x-auto rounded-xl bg-[#0d0f11] border border-[#2a3038] p-4 mb-5 text-xs font-mono text-teal-300"><code>{code_html}</code></pre>'
                 )
                 code_lines = []
                 in_code = False
@@ -259,18 +292,18 @@ def render_safe_markdown(md_text):
             flush_paragraph()
             flush_list()
             html_parts.append(
-                f'<h3 class="font-display text-base font-bold text-white mt-6 mb-2">{format_inline_md(stripped[4:])}</h3>'
+                f'<h3 class="font-display text-base font-bold ds-ink mt-6 mb-2">{format_inline_md(stripped[4:])}</h3>'
             )
         elif stripped.startswith("## "):
             flush_paragraph()
             flush_list()
             html_parts.append(
-                f'<h2 class="font-display text-lg font-extrabold text-white mt-7 mb-3">{format_inline_md(stripped[3:])}</h2>'
+                f'<h2 class="font-display text-lg font-extrabold ds-ink mt-7 mb-3">{format_inline_md(stripped[3:])}</h2>'
             )
         elif stripped.startswith(("- ", "* ")):
             flush_paragraph()
             if not in_list:
-                html_parts.append('<ul class="list-disc pl-5 space-y-1.5 mb-4 text-sm text-slate-300 theme-text-body">')
+                html_parts.append('<ul class="list-disc pl-5 space-y-1.5 mb-4 text-sm ds-ink-2">')
                 in_list = True
             html_parts.append(f"<li>{format_inline_md(stripped[2:])}</li>")
         else:
@@ -280,7 +313,7 @@ def render_safe_markdown(md_text):
     if in_code and code_lines:
         code_html = str(escape("\n".join(code_lines)))
         html_parts.append(
-            f'<pre class="overflow-x-auto rounded-xl bg-slate-950 border border-slate-800 p-4 mb-5 text-xs font-mono text-emerald-300"><code>{code_html}</code></pre>'
+            f'<pre class="overflow-x-auto rounded-xl bg-[#0d0f11] border border-[#2a3038] p-4 mb-5 text-xs font-mono text-teal-300"><code>{code_html}</code></pre>'
         )
     flush_paragraph()
     flush_list()
@@ -1011,18 +1044,6 @@ def send_email_notification(name, email, subject, message):
     )
 
     try:
-        if HAS_SENDGRID_SDK:
-            mail = Mail(
-                from_email=Email(sender_email, "Portfolio Notification"),
-                to_emails=To(receiver_email),
-                subject=f"[PORTFOLIO INBOX] {safe_subject}",
-                plain_text_content=Content("text/plain", email_content),
-            )
-            sg = SendGridAPIClient(api_key)
-            response = sg.send(mail)
-            app.logger.info("Notifikasi email terkirim via SendGrid SDK! Status: %s", response.status_code)
-            return 200 <= response.status_code < 300
-
         resp = requests.post(
             "https://api.sendgrid.com/v3/mail/send",
             headers={
@@ -1420,17 +1441,7 @@ def cleanup_analytics_logs():
 @app.route("/admin/message/delete/<int:id>", methods=["POST"])
 @login_required
 def delete_message(id):
-    msg = db.session.get(ContactMessage, id)
-    if not msg:
-        return jsonify({"status": "error", "message": "Pesan tidak ditemukan."}), 404
-    try:
-        db.session.delete(msg)
-        db.session.commit()
-        return jsonify({"status": "success", "message": "Pesan berhasil dihapus."}), 200
-    except Exception:
-        db.session.rollback()
-        app.logger.exception("Gagal menghapus pesan id=%s", id)
-        return jsonify({"status": "error", "message": "Gagal menghapus pesan."}), 500
+    return _delete_record(ContactMessage, id, "Pesan berhasil dihapus.")
 
 
 @app.route("/admin/logout", methods=["POST"])
@@ -1560,18 +1571,9 @@ def admin_get_data(type, id):
 @login_required
 def save_skill():
     try:
-        skill_id = (request.form.get("id") or "").strip()
-        if skill_id and skill_id != "new":
-            try:
-                parsed_id = int(skill_id)
-            except ValueError:
-                return jsonify({"status": "error", "message": "ID keahlian tidak valid."}), 400
-            skill = db.session.get(Skill, parsed_id)
-            if not skill:
-                return jsonify({"status": "error", "message": "Data keahlian tidak ditemukan."}), 404
-        else:
-            skill = Skill()
-            db.session.add(skill)
+        skill, err_resp = _load_or_new(Skill, request.form.get("id"), "keahlian")
+        if err_resp:
+            return err_resp
 
         category = clean_text(request.form.get("category"), max_len=50)
         name_id = clean_text(request.form.get("name_id"), max_len=100)
@@ -1604,18 +1606,9 @@ def save_skill():
 @login_required
 def save_achievement():
     try:
-        ach_id = (request.form.get("id") or "").strip()
-        if ach_id:
-            try:
-                parsed_id = int(ach_id)
-            except ValueError:
-                return jsonify({"status": "error", "message": "ID prestasi tidak valid."}), 400
-            ach = db.session.get(Achievement, parsed_id)
-            if not ach:
-                return jsonify({"status": "error", "message": "Data prestasi tidak ditemukan."}), 404
-        else:
-            ach = Achievement()
-            db.session.add(ach)
+        ach, err_resp = _load_or_new(Achievement, request.form.get("id"), "prestasi")
+        if err_resp:
+            return err_resp
 
         ach_type = clean_text(request.form.get("type"), max_len=50)
         text_id = clean_text(request.form.get("text_id"), max_len=200)
@@ -1698,18 +1691,9 @@ def parse_date_flexible(date_str):
 @login_required
 def save_experience():
     try:
-        exp_id = (request.form.get("id") or "").strip()
-        if exp_id:
-            try:
-                parsed_id = int(exp_id)
-            except ValueError:
-                return jsonify({"status": "error", "message": "ID pengalaman kerja tidak valid."}), 400
-            exp = db.session.get(Experience, parsed_id)
-            if not exp:
-                return jsonify({"status": "error", "message": "Pengalaman kerja tidak ditemukan."}), 404
-        else:
-            exp = Experience()
-            db.session.add(exp)
+        exp, err_resp = _load_or_new(Experience, request.form.get("id"), "pengalaman kerja")
+        if err_resp:
+            return err_resp
 
         title_id = clean_text(request.form.get("title_id"), max_len=100)
         title_en = clean_text(request.form.get("title_en"), max_len=100)
@@ -2008,85 +1992,34 @@ def seed_starter_projects():
 @app.route("/admin/experience/delete/<int:id>", methods=["POST"])
 @login_required
 def delete_experience(id):
-    exp = db.session.get(Experience, id)
-    if not exp:
-        return jsonify({"status": "error", "message": "Data tidak ditemukan."}), 404
-    try:
-        db.session.delete(exp)
-        db.session.commit()
-        return jsonify({"status": "success", "message": "Pengalaman kerja berhasil dihapus!"}), 200
-    except Exception:
-        db.session.rollback()
-        app.logger.exception("Gagal menghapus experience id=%s", id)
-        return jsonify({"status": "error", "message": "Gagal menghapus data."}), 500
+    return _delete_record(Experience, id, "Pengalaman kerja berhasil dihapus!")
 
 
 @app.route("/admin/skill/delete/<int:id>", methods=["POST"])
 @login_required
 def delete_skill(id):
-    sk = db.session.get(Skill, id)
-    if not sk:
-        return jsonify({"status": "error", "message": "Data tidak ditemukan."}), 404
-    try:
-        db.session.delete(sk)
-        db.session.commit()
-        return jsonify({"status": "success", "message": "Keahlian berhasil dihapus!"}), 200
-    except Exception:
-        db.session.rollback()
-        app.logger.exception("Gagal menghapus skill id=%s", id)
-        return jsonify({"status": "error", "message": "Gagal menghapus data."}), 500
+    return _delete_record(Skill, id, "Keahlian berhasil dihapus!")
 
 
 @app.route("/admin/achievement/delete/<int:id>", methods=["POST"])
 @login_required
 def delete_achievement(id):
-    ach = db.session.get(Achievement, id)
-    if not ach:
-        return jsonify({"status": "error", "message": "Data tidak ditemukan."}), 404
-    try:
-        db.session.delete(ach)
-        db.session.commit()
-        return jsonify({"status": "success", "message": "Prestasi/Organisasi berhasil dihapus!"}), 200
-    except Exception:
-        db.session.rollback()
-        app.logger.exception("Gagal menghapus achievement id=%s", id)
-        return jsonify({"status": "error", "message": "Gagal menghapus data."}), 500
+    return _delete_record(Achievement, id, "Prestasi/Organisasi berhasil dihapus!")
 
 
 @app.route("/admin/showcase/production/delete/<int:id>", methods=["POST"])
 @login_required
 def delete_production(id):
-    prod = db.session.get(ProductionGallery, id)
-    if not prod:
-        return jsonify({"status": "error", "message": "Data tidak ditemukan."}), 404
-    try:
-        filename = prod.image_filename
-        db.session.delete(prod)
-        db.session.commit()
-        remove_uploaded_file_safely(filename)
-        return jsonify({"status": "success", "message": "Item produksi berhasil dihapus!"}), 200
-    except Exception:
-        db.session.rollback()
-        app.logger.exception("Gagal menghapus item produksi id=%s", id)
-        return jsonify({"status": "error", "message": "Gagal menghapus data."}), 500
+    return _delete_record(ProductionGallery, id, "Item produksi berhasil dihapus!", image_attr="image_filename")
 
 
 @app.route("/admin/note/save", methods=["POST"])
 @login_required
 def save_note():
     try:
-        note_id = (request.form.get("id") or "").strip()
-        if note_id:
-            try:
-                parsed_id = int(note_id)
-            except ValueError:
-                return jsonify({"status": "error", "message": "ID catatan tidak valid."}), 400
-            note = db.session.get(NotePost, parsed_id)
-            if not note:
-                return jsonify({"status": "error", "message": "Catatan tidak ditemukan."}), 404
-        else:
-            note = NotePost()
-            db.session.add(note)
+        note, err_resp = _load_or_new(NotePost, request.form.get("id"), "catatan")
+        if err_resp:
+            return err_resp
 
         category = clean_text(request.form.get("category") or "Engineering", max_len=50)
         title_id = clean_text(request.form.get("title_id"), max_len=160)
@@ -2130,35 +2063,13 @@ def save_note():
 @app.route("/admin/note/delete/<int:id>", methods=["POST"])
 @login_required
 def delete_note(id):
-    note = db.session.get(NotePost, id)
-    if not note:
-        return jsonify({"status": "error", "message": "Artikel tidak ditemukan."}), 404
-    try:
-        db.session.delete(note)
-        db.session.commit()
-        return jsonify({"status": "success", "message": "Artikel berhasil dihapus!"}), 200
-    except Exception:
-        db.session.rollback()
-        app.logger.exception("Gagal menghapus artikel id=%s", id)
-        return jsonify({"status": "error", "message": "Gagal menghapus artikel."}), 500
+    return _delete_record(NotePost, id, "Artikel berhasil dihapus!")
 
 
 @app.route("/admin/showcase/web/delete/<int:id>", methods=["POST"])
 @login_required
 def delete_web_project(id):
-    web = db.session.get(WebProject, id)
-    if not web:
-        return jsonify({"status": "error", "message": "Data tidak ditemukan."}), 404
-    try:
-        filename = web.image_filename
-        db.session.delete(web)
-        db.session.commit()
-        remove_uploaded_file_safely(filename)
-        return jsonify({"status": "success", "message": "Proyek web berhasil dihapus!"}), 200
-    except Exception:
-        db.session.rollback()
-        app.logger.exception("Gagal menghapus proyek web id=%s", id)
-        return jsonify({"status": "error", "message": "Gagal menghapus data."}), 500
+    return _delete_record(WebProject, id, "Proyek web berhasil dihapus!", image_attr="image_filename")
 
 
 # =========================================================================
@@ -2167,20 +2078,20 @@ def delete_web_project(id):
 MULTILINGUAL_DATA = {
     "id": {
         "name": "Daniel Setiawan",
-        "title": "General Manager at Surya Abadi Printing",
-        "bio": "Profesional dinamis dengan lebih dari 10 tahun pengalaman di industri percetakan & pengemasan, spesialisasi dalam cetak stiker vinyl statis. Berpengalaman meningkatkan efisiensi operasional dan strategi berbasis analisis data.",
-        "meta_title": "Daniel Setiawan | Portofolio, Spesialis Percetakan, dan Digital Enthusiast",
-        "meta_desc": "Portofolio profesional Daniel Setiawan, General Manager di Surya Abadi Printing. Ahli dalam manajemen operasional cetak stiker vinyl, digital marketing, dan web development.",
+        "title": "General Manager, Surya Abadi Printing",
+        "bio": "Memimpin operasional cetak stiker vinyl statis di Surya Abadi Printing (10+ tahun, anggaran Rp 2M+/tahun, 98% tepat waktu), sambil membangun aplikasi web dan alat AI.",
+        "meta_title": "Daniel Setiawan — General Manager Surya Abadi Printing & Web Developer",
+        "meta_desc": "Portofolio Daniel Setiawan, General Manager Surya Abadi Printing di Jakarta. Spesialisasi produksi cetak stiker vinyl statis, analisis data operasional, dan pengembangan web.",
         "current_lang": "id",
         "switch_lang_text": "Switch to English",
         "switch_lang_code": "en",
     },
     "en": {
         "name": "Daniel Setiawan",
-        "title": "General Manager at Surya Abadi Printing",
-        "bio": "Dynamic and synergistic professional with over 10 years of experience in the printing and packaging industry, specializing in static vinyl sticker print. Expert in driving operational efficiency and data analytics.",
-        "meta_title": "Daniel Setiawan | Portfolio, Printing Specialist, and Digital Enthusiast",
-        "meta_desc": "Professional portfolio of Daniel Setiawan, General Manager at Surya Abadi Printing. Specialized in vinyl sticker printing production, data analytics, and frontend development.",
+        "title": "General Manager, Surya Abadi Printing",
+        "bio": "Leading static vinyl sticker production at Surya Abadi Printing (10+ years, Rp 2B+ annual budget, 98% on-time delivery), while building web and AI tools.",
+        "meta_title": "Daniel Setiawan — General Manager at Surya Abadi Printing & Web Developer",
+        "meta_desc": "Portfolio of Daniel Setiawan, General Manager at Surya Abadi Printing in Jakarta. Static vinyl sticker production, operations analytics, and web engineering.",
         "current_lang": "en",
         "switch_lang_text": "Ubah ke Bahasa Indonesia",
         "switch_lang_code": "id",
@@ -2189,30 +2100,30 @@ MULTILINGUAL_DATA = {
 
 RESUME_TEXTS = {
     "id": {
-        "back_hub": "Kembali ke Hub",
-        "about_tag": "Tentang Saya",
-        "bio": "Profesional dinamis dengan lebih dari 10 tahun pengalaman di industri percetakan & pengemasan, spesialisasi dalam cetak stiker vinyl statis. Berpengalaman meningkatkan efisiensi operasional dan strategi berbasis analisis data.",
+        "back_hub": "Beranda",
+        "about_tag": "Profil Singkat",
+        "bio": "Memimpin operasional cetak stiker vinyl statis di Surya Abadi Printing (10+ tahun, anggaran Rp 2M+/tahun, 98% tepat waktu), sambil membangun aplikasi web dan alat AI.",
         "skills_title": "Keahlian Utama",
         "history_title": "Riwayat Profesional",
         "org_title": "Organisasi",
         "achieve_title": "Penghargaan & Sertifikasi",
         "download_cv": "Unduh CV (PDF)",
-        "meta_title": "Resume Daniel Setiawan | General Manager Percetakan Surya Abadi Printing, Pengembang Web Independen, dan Digital Enthusiast",
-        "meta_desc": "Riwayat hidup dan pengalaman profesional Daniel Setiawan sebagai General Manager Surya Abadi Printing dan Frontend Developer. Spesialisasi manajemen cetak stiker & analisis data bisnis.",
+        "meta_title": "Resume Daniel Setiawan — General Manager Surya Abadi Printing & Web Developer",
+        "meta_desc": "Riwayat kerja Daniel Setiawan sebagai General Manager Surya Abadi Printing, Mentor Data Analytics, dan Web Developer.",
         "current_lang": "id",
         "switch_lang_code": "en",
     },
     "en": {
-        "back_hub": "Back to Hub",
-        "about_tag": "About Me",
-        "bio": "Dynamic and synergistic professional with 10+ years of experience in the printing and packaging industry, specializing in static vinyl sticker print. Expert in driving operational efficiency and data analytics.",
-        "skills_title": "Core Expertise",
-        "history_title": "Professional Experience",
+        "back_hub": "Home",
+        "about_tag": "Profile",
+        "bio": "Leading static vinyl sticker production at Surya Abadi Printing (10+ years, Rp 2B+ annual budget, 98% on-time delivery), while building web and AI tools.",
+        "skills_title": "Core Skills",
+        "history_title": "Work History",
         "org_title": "Organizations",
         "achieve_title": "Awards & Certifications",
         "download_cv": "Download CV (PDF)",
-        "meta_title": "Daniel Setiawan's Resume | General Manager of Surya Abadi Printing, Independent Web Developer, and Digital Enthusiast",
-        "meta_desc": "Professional resume of Daniel Setiawan, General Manager at Surya Abadi Printing. Detailed history in operations management, data analytics, and modern web engineering.",
+        "meta_title": "Daniel Setiawan's Resume — General Manager at Surya Abadi Printing & Web Developer",
+        "meta_desc": "Work history of Daniel Setiawan: General Manager at Surya Abadi Printing, Data Analytics Mentor, and Web Developer.",
         "current_lang": "en",
         "switch_lang_code": "id",
     },

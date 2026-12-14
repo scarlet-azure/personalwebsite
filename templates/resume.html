@@ -1,314 +1,179 @@
-<!DOCTYPE html>
-<html lang="{{ ui.current_lang }}" data-theme="dark">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <!-- META SEO DINAMIS RESUME -->
-    <title>{{ ui.meta_title }}</title>
-    <meta name="description" content="{{ ui.meta_desc }}">
-    <meta name="author" content="Daniel Setiawan">
-    <meta name="robots" content="index, follow">
+{% extends "base.html" %}
+{% set current_lang = ui.current_lang %}
+{% set active_nav = 'resume' %}
 
-    <!-- OPEN GRAPH -->
-    <meta property="og:title" content="{{ ui.meta_title }}">
-    <meta property="og:description" content="{{ ui.meta_desc }}">
-    <meta property="og:image" content="{{ url_for('static', filename='images/profile-photo-daniel-setiawan.jpg', _external=True) }}">
-    <meta property="og:url" content="{{ request.url }}">
-    <meta property="og:type" content="profile">
+{% block title %}{{ ui.meta_title }}{% endblock %}
+{% block meta_desc %}{{ ui.meta_desc }}{% endblock %}
+{% block og_type %}profile{% endblock %}
+{% block back_label %}{{ ui.back_hub }}{% endblock %}
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@500;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+{% block extra_head %}
+<script type="application/ld+json">{{ person_jsonld | tojson }}</script>
+{% endblock %}
 
-    <!-- Tailwind CSS v4 CDN -->
-    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+{% block topbar_center %}
+<div class="flex items-center gap-3 sm:gap-4 ds-muted">
+    <a href="https://linkedin.com/in/danielsetiawan22" aria-label="LinkedIn Daniel Setiawan" onclick="trackExternalClick('linkedin')" target="_blank" rel="noopener noreferrer" class="hover:text-[var(--accent-ink)] transition-colors p-2"><i class="fab fa-linkedin-in text-sm" aria-hidden="true"></i></a>
+    <a href="https://github.com/scarlet-azure" aria-label="GitHub Daniel Setiawan" onclick="trackExternalClick('github')" target="_blank" rel="noopener noreferrer" class="hover:text-[var(--accent-ink)] transition-colors p-2"><i class="fab fa-github text-sm" aria-hidden="true"></i></a>
+    <a href="https://instagram.com/_danielstwn" aria-label="Instagram Daniel Setiawan" onclick="trackExternalClick('instagram')" target="_blank" rel="noopener noreferrer" class="hover:text-[var(--accent-ink)] transition-colors p-2"><i class="fab fa-instagram text-sm" aria-hidden="true"></i></a>
+    <a href="https://facebook.com/danielsetiawan22" aria-label="Facebook Daniel Setiawan" onclick="trackExternalClick('facebook')" target="_blank" rel="noopener noreferrer" class="hover:text-[var(--accent-ink)] transition-colors p-2"><i class="fab fa-facebook-f text-sm" aria-hidden="true"></i></a>
+    <a href="mailto:hello@danielsetiawan.com" aria-label="Email hello@danielsetiawan.com" onclick="trackExternalClick('email')" class="hover:text-[var(--accent-ink)] transition-colors p-2"><i class="fas fa-envelope text-sm" aria-hidden="true"></i></a>
+</div>
+{% endblock %}
 
-    <style type="text/theme">
-        @theme {
-            --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            --font-display: 'Plus Jakarta Sans', -apple-system, sans-serif;
-            --font-mono: 'JetBrains Mono', monospace;
-        }
-    </style>
-
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="icon" href="{{ url_for('static', filename='images/favicon.png') }}" type="image/png">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/mode.css') }}">
-    <link rel="alternate" hreflang="id" href="{{ request.base_url }}?lang=id" />
-    <link rel="alternate" hreflang="en" href="{{ request.base_url }}?lang=en" />
-    <link rel="alternate" hreflang="x-default" href="{{ request.base_url }}?lang=id" />
-
-    <!-- JSON-LD STRUCTURED DATA (SEO PERSON SCHEMA) -->
-    <script type="application/ld+json">{{ person_jsonld | tojson }}</script>
-
-    <script>
-        const savedTheme = localStorage.getItem('theme') || 'dark';
-        document.documentElement.setAttribute('data-theme', savedTheme);
-    </script>
-</head>
-
-<body class="bg-[#0b0f19] text-slate-100 min-h-screen font-sans m-0 p-0 transition-colors duration-300">
-    <a href="#main-content" class="skip-link">{{ 'Langsung ke konten utama' if ui.current_lang == 'id' else 'Skip to main content' }}</a>
-
-    <div class="w-full min-h-screen flex flex-col md:flex-row">
-
-        <!-- ================= SIDEBAR NAVIGASI ================= -->
-        <nav aria-label="Navigasi Utama" class="theme-sidebar w-full md:w-24 bg-[#0d1321] border-b md:border-b-0 md:border-r border-slate-800 text-center py-4 md:py-8 flex md:flex-col justify-between md:justify-start items-center px-6 md:px-0 shrink-0 transition-all">
-            <div class="mb-0 md:mb-12 flex justify-center">
-                <a href="/?lang={{ ui.current_lang }}" aria-label="Kembali ke beranda" class="group flex flex-col items-center justify-center text-slate-400 hover:text-indigo-400 transition-colors cursor-pointer">
-                    <img class="theme-logo h-7 md:h-8 w-auto object-contain opacity-85" src="{{ url_for('static', filename='images/logo-daniel-setiawan-white.png') }}" alt="Logo Daniel Setiawan">
-                </a>
+{% block content %}
+<header data-enter class="ds-divider mb-10 pb-8 border-b">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+        <div class="flex items-center gap-5">
+            <div class="w-20 h-20 md:w-24 md:h-24 rounded-2xl overflow-hidden border ds-divider shrink-0">
+                <img class="object-cover object-[50%_28%] w-full h-full" src="{{ url_for('static', filename='images/profile-photo-daniel-setiawan.jpg') }}" alt="Foto Daniel Setiawan" loading="eager" decoding="sync">
             </div>
-
-            <div class="flex items-center gap-6 md:flex-col md:space-y-8 md:gap-0">
-                <a href="/?lang={{ ui.current_lang }}" class="group flex flex-col items-center justify-center text-slate-400 hover:text-indigo-400 transition-colors cursor-pointer">
-                    <i class="fas fa-th-large text-base md:text-lg mb-1 group-hover:scale-110 transition-transform" aria-hidden="true"></i>
-                    <span class="text-[10px] font-mono tracking-wider font-bold uppercase">Hub</span>
-                </a>
-
-                <span aria-current="page" class="flex flex-col items-center justify-center text-indigo-400 border-b-2 md:border-b-0 md:border-r-2 border-indigo-500 pb-1 md:py-2 px-2 md:px-0 bg-indigo-500/10 w-full md:w-24">
-                    <i class="fas fa-file-alt text-base md:text-lg mb-1" aria-hidden="true"></i>
-                    <span class="text-[10px] font-mono tracking-wider font-bold uppercase">Resume</span>
-                </span>
-
-                <a href="/showcase?lang={{ ui.current_lang }}" class="group flex flex-col items-center justify-center text-slate-400 hover:text-indigo-400 transition-colors cursor-pointer">
-                    <i class="fas fa-images text-base md:text-lg mb-1 group-hover:scale-110 transition-transform" aria-hidden="true"></i>
-                    <span class="text-[10px] font-mono tracking-wider font-bold uppercase">Works</span>
-                </a>
-
-                <a href="/notes?lang={{ ui.current_lang }}" class="group flex flex-col items-center justify-center text-slate-400 hover:text-indigo-400 transition-colors cursor-pointer">
-                    <i class="fas fa-feather-alt text-base md:text-lg mb-1 group-hover:scale-110 transition-transform" aria-hidden="true"></i>
-                    <span class="text-[10px] font-mono tracking-wider font-bold uppercase">Notes</span>
-                </a>
-
-                <a href="/contact?lang={{ ui.current_lang }}" class="group flex flex-col items-center justify-center text-slate-400 hover:text-indigo-400 transition-colors cursor-pointer">
-                    <i class="fas fa-paper-plane text-base md:text-lg mb-1 group-hover:scale-110 transition-transform" aria-hidden="true"></i>
-                    <span class="text-[10px] font-mono tracking-wider font-bold uppercase">Contact</span>
-                </a>
-            </div>
-        </nav>
-
-        <!-- ================= KONTEN RESUME ================= -->
-        <main id="main-content" class="theme-main-content flex-1 p-5 sm:p-8 md:p-12 bg-[#0b0f19] min-h-screen min-w-0 transition-all">
-            <div class="max-w-3xl mx-auto flex flex-col justify-between h-full w-full">
-
-                <div class="w-full">
-                    <!-- TOP BAR -->
-                    <div class="no-print w-full grid grid-cols-3 items-center mb-8 gap-2">
-                        <div class="justify-self-start">
-                            <a href="/?lang={{ ui.current_lang }}" class="flex items-center space-x-1.5 text-xs uppercase tracking-wider text-slate-400 hover:text-indigo-400 font-mono font-bold transition-colors cursor-pointer">
-                                <i class="fas fa-arrow-left" aria-hidden="true"></i>
-                                <span>{{ ui.back_hub }}</span>
-                            </a>
-                        </div>
-
-                        <div class="justify-self-center flex items-center space-x-4 md:space-x-5 text-slate-400">
-                            <a href="https://facebook.com/danielsetiawan22" aria-label="Facebook Daniel Setiawan" onclick="trackExternalClick('facebook')" target="_blank" rel="noopener noreferrer" class="hover:text-indigo-400 transition-colors text-sm p-1">
-                                <i class="fab fa-facebook-f" aria-hidden="true"></i>
-                            </a>
-                            <a href="https://instagram.com/_danielstwn" aria-label="Instagram Daniel Setiawan" onclick="trackExternalClick('instagram')" target="_blank" rel="noopener noreferrer" class="hover:text-indigo-400 transition-colors text-sm p-1">
-                                <i class="fab fa-instagram" aria-hidden="true"></i>
-                            </a>
-                            <a href="https://github.com/scarlet-azure" aria-label="GitHub Daniel Setiawan" onclick="trackExternalClick('github')" target="_blank" rel="noopener noreferrer" class="hover:text-indigo-400 transition-colors text-sm p-1">
-                                <i class="fab fa-github" aria-hidden="true"></i>
-                            </a>
-                            <a href="https://linkedin.com/in/danielsetiawan22" aria-label="LinkedIn Daniel Setiawan" onclick="trackExternalClick('linkedin')" target="_blank" rel="noopener noreferrer" class="hover:text-indigo-400 transition-colors text-sm p-1">
-                                <i class="fab fa-linkedin-in" aria-hidden="true"></i>
-                            </a>
-                            <a href="mailto:hello@danielsetiawan.com" aria-label="Kirim email ke hello@danielsetiawan.com" onclick="trackExternalClick('email')" class="hover:text-indigo-400 transition-colors text-sm p-1">
-                                <i class="fas fa-envelope" aria-hidden="true"></i>
-                            </a>
-                        </div>
-
-                        <div class="justify-self-end flex items-center gap-2 md:gap-3">
-                            <button type="button" onclick="toggleTheme()" aria-label="Ganti tema gelap atau terang" class="theme-btn-box w-8 h-8 bg-slate-800/80 border border-slate-700 text-slate-300 hover:text-indigo-400 rounded-full flex items-center justify-center cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400">
-                                <i id="theme-icon" class="fas fa-moon text-xs" aria-hidden="true"></i>
-                            </button>
-                            <a href="?lang={{ ui.switch_lang_code }}" aria-label="Ganti bahasa" class="theme-btn-box p-1 bg-slate-800/80 rounded-full border border-slate-700 flex items-center relative w-20 h-8 cursor-pointer select-none group text-[10px] font-mono focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400">
-                                <div class="absolute top-1 bottom-1 w-[34px] bg-indigo-600 rounded-full transition-all duration-300 shadow-sm flex items-center justify-center z-20 {% if ui.current_lang == 'id' %} left-1 {% else %} left-[42px] {% endif %}">
-                                    <span class="text-white font-black uppercase text-[10px]">{{ ui.current_lang }}</span>
-                                </div>
-                                <span class="w-1/2 text-center font-bold text-slate-400 z-10 transition-colors {% if ui.current_lang == 'id' %} opacity-0 {% endif %}">ID</span>
-                                <span class="w-1/2 text-center font-bold text-slate-400 z-10 transition-colors {% if ui.current_lang == 'en' %} opacity-0 {% endif %}">EN</span>
-                            </a>
-                        </div>
-                    </div>
-
-                    <!-- HEADER PROFILE -->
-                    <header class="theme-border-divider text-center mb-10 pb-8 border-b border-slate-800/60 relative w-full">
-                        <div class="relative w-24 h-24 md:w-28 md:h-28 mx-auto mb-4 md:mb-5 bg-[#1e293b] rounded-full shadow-[0_0_20px_rgba(99,102,241,0.15)]">
-                            <img class="object-cover object-[50%_30%] w-full h-full border-4 border-slate-800 rounded-full transition-all" src="{{ url_for('static', filename='images/profile-photo-daniel-setiawan.jpg') }}" alt="Foto Daniel Setiawan" loading="eager" decoding="sync">
-                            <span aria-hidden="true" class="theme-dot absolute bottom-1 right-2 w-3.5 h-3.5 bg-green-500 border-2 border-[#0b0f19] rounded-full animate-pulse z-20"></span>
-                        </div>
-                        <h1 class="font-display text-2xl md:text-3xl font-extrabold tracking-wide uppercase text-white mb-2 transition-colors break-words">{{ user.name }}</h1>
-                        <p class="theme-title-sub text-indigo-400 font-mono tracking-widest text-xs uppercase font-bold mb-5 transition-colors">DIGITAL PRODUCTION &amp; WEB DEVELOPER</p>
-                        <div class="theme-text-muted flex flex-col sm:flex-row flex-wrap justify-center items-center gap-3 sm:gap-6 text-xs text-slate-300 font-mono transition-colors w-full">
-                            <a href="mailto:hello@danielsetiawan.com" class="flex items-center gap-2 hover:text-indigo-400 transition-colors"><i class="fas fa-envelope text-indigo-400" aria-hidden="true"></i> hello@danielsetiawan.com</a>
-                            <span class="flex items-center gap-2"><i class="fas fa-map-marker-alt text-indigo-400" aria-hidden="true"></i> Jakarta, Indonesia</span>
-                            <span class="flex items-center gap-2"><i class="fas fa-globe text-indigo-400" aria-hidden="true"></i> www.danielsetiawan.com</span>
-                        </div>
-                        <div class="no-print mt-5 flex justify-center">
-                            <button type="button" onclick="window.print()"
-                                    class="inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-mono font-bold rounded-xl shadow-sm transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400">
-                                <i class="fas fa-file-pdf" aria-hidden="true"></i>
-                                <span>{{ ui.download_cv }}</span>
-                            </button>
-                        </div>
-
-                        <!-- IMPACT METRICS STRIP -->
-                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-7 text-center" aria-label="{{ 'Ringkasan Dampak Profesional' if ui.current_lang == 'id' else 'Professional Impact Highlights' }}">
-                            {% for item in metrics %}
-                            <div class="theme-metric-box rounded-xl bg-slate-900/40 border border-slate-800/70 px-3 py-3 transition-colors">
-                                <div class="theme-metric-val font-display text-lg font-extrabold text-indigo-400">{{ item.value }}</div>
-                                <div class="theme-metric-lbl text-[11px] font-mono text-slate-400 mt-0.5">{{ item.label }}</div>
-                            </div>
-                            {% endfor %}
-                        </div>
-                    </header>
-
-                    <!-- CONTAINER UTAMA ALUR LINEAR -->
-                    <div class="w-full flex flex-col gap-10 items-start mb-12">
-
-                        <!-- ABOUT ME -->
-                        <section class="w-full min-w-0">
-                            <div class="theme-border-divider flex items-center space-x-3 mb-4 pb-2 border-b border-slate-800">
-                                <i class="fas fa-user text-indigo-400 text-sm" aria-hidden="true"></i>
-                                <h2 class="font-display text-xs uppercase tracking-widest font-extrabold text-white">{{ ui.about_tag }}</h2>
-                            </div>
-                            <p class="theme-text-body text-slate-300 text-sm leading-relaxed font-sans font-normal transition-colors whitespace-pre-wrap break-words">{{ ui.bio }}</p>
-                        </section>
-
-                        <!-- RIWAYAT PROFESIONAL -->
-                        <section class="w-full min-w-0">
-                            <div class="theme-border-divider flex items-center space-x-3 mb-6 pb-2 border-b border-slate-800">
-                                <i class="fas fa-briefcase text-indigo-400 text-sm" aria-hidden="true"></i>
-                                <h2 class="font-display text-xs uppercase tracking-widest font-extrabold text-white">{{ ui.history_title }}</h2>
-                            </div>
-                            <div class="theme-border-divider space-y-8 pl-3 md:pl-4 border-l-2 border-slate-800/80 ml-1">
-                                {% for exp in experiences %}
-                                <article class="relative pl-5 md:pl-6 group min-w-0">
-                                    <div aria-hidden="true" class="theme-timeline-node absolute -left-[22px] md:-left-[23px] top-1.5 w-3 h-3 rounded-full bg-[#0b0f19] border-2 border-indigo-500 group-hover:bg-indigo-500 transition-colors z-10"></div>
-                                    <div class="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-2 mb-2 w-full">
-                                        <div class="min-w-0 flex-1">
-                                            <h3 class="font-display text-base font-bold text-white group-hover:text-indigo-400 transition-colors break-words">{{ exp.title_id if ui.current_lang == 'id' else exp.title_en }}</h3>
-                                            <p class="theme-title-sub text-xs text-indigo-400 font-mono mt-0.5 break-words">{{ exp.company }}</p>
-                                        </div>
-                                        <span class="theme-badge-period text-[11px] font-mono font-bold uppercase bg-slate-800/80 border border-slate-700/40 text-slate-300 px-2.5 py-0.5 rounded shrink-0 w-max self-start">
-                                            {{ exp.start_date.strftime('%b %Y') }} - {% if exp.end_date %}{{ exp.end_date.strftime('%b %Y') }}{% else %}{{ 'Sekarang' if ui.current_lang == 'id' else 'Present' }}{% endif %}
-                                        </span>
-                                    </div>
-                                    <p class="theme-text-body text-slate-300 text-sm leading-relaxed mb-3 transition-colors whitespace-pre-wrap break-words">{{ exp.description_id if ui.current_lang == 'id' else exp.description_en }}</p>
-                                    <div class="flex flex-wrap gap-1.5 w-full">
-                                        {% for tech in exp.tech_stack.split(',') if tech.strip() %}
-                                        <span class="theme-badge text-[11px] font-mono bg-slate-800/60 text-slate-200 border border-slate-700/50 px-2.5 py-0.5 rounded shadow-sm">{{ tech.strip() }}</span>
-                                        {% endfor %}
-                                    </div>
-                                </article>
-                                {% endfor %}
-                            </div>
-                        </section>
-
-                        <!-- SKILL STACK -->
-                        <section class="w-full min-w-0">
-                            <div class="theme-border-divider flex items-center space-x-3 mb-6 pb-2 border-b border-slate-800">
-                                <i class="fas fa-code text-indigo-400 text-sm" aria-hidden="true"></i>
-                                <h2 class="font-display text-xs uppercase tracking-widest font-extrabold text-white">{{ ui.skills_title }}</h2>
-                            </div>
-                            <div class="theme-bento-box bg-[#0d1321]/30 rounded-2xl p-5 md:p-6 border border-slate-800/40 w-full">
-                                <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-5 w-full">
-                                    {% for skill in skills %}
-                                    <div class="w-full">
-                                        <div class="flex justify-between items-center text-sm mb-2 font-mono gap-2 w-full">
-                                            <span class="theme-skill-name text-slate-200 font-medium transition-colors truncate flex-1 min-w-0">{{ skill.name_id if ui.current_lang == 'id' else skill.name_en }}</span>
-                                            <span class="theme-title-sub text-indigo-400 font-bold uppercase text-[11px] shrink-0">{{ skill.level_id if ui.current_lang == 'id' else skill.level_en }}</span>
-                                        </div>
-                                        <div class="theme-progress-track w-full bg-slate-800 h-2 rounded-full overflow-hidden">
-                                            {% if 'Expert' in skill.level_en or 'Ahli' in skill.level_id %}
-                                                {% set width_val = '95%' %}
-                                            {% elif 'Advanced' in skill.level_en or 'Lanjutan' in skill.level_id %}
-                                                {% set width_val = '80%' %}
-                                            {% else %}
-                                                {% set width_val = '65%' %}
-                                            {% endif %}
-                                            <div class="bg-indigo-500 h-full rounded-full transition-all duration-500" style="width: {{ width_val }};"></div>
-                                        </div>
-                                    </div>
-                                    {% endfor %}
-                                </div>
-                            </div>
-                        </section>
-
-                        <!-- ORGANISASI -->
-                        <section class="w-full min-w-0">
-                            <div class="theme-border-divider flex items-center space-x-3 mb-4 pb-2 border-b border-slate-800">
-                                <i class="fas fa-sitemap text-indigo-400 text-sm" aria-hidden="true"></i>
-                                <h2 class="font-display text-xs uppercase tracking-widest font-extrabold text-white">{{ ui.org_title }}</h2>
-                            </div>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
-                                {% for ach in achievements if ach.type == 'org' %}
-                                <div class="theme-bento-box p-4 rounded-xl bg-slate-900/40 border border-slate-800/60 flex items-start space-x-3 transition-all min-w-0">
-                                    <div class="mt-0.5 text-indigo-400 shrink-0" aria-hidden="true"><i class="fas fa-users text-sm"></i></div>
-                                    <div class="min-w-0 flex-1">
-                                        <h3 class="font-display text-sm font-bold text-white transition-colors break-words">{{ ach.text_id if ui.current_lang == 'id' else ach.text_en }}</h3>
-                                        <p class="theme-text-muted text-xs font-mono text-slate-400 mt-0.5 break-words">{{ ach.subtext_id if ui.current_lang == 'id' else ach.subtext_en }}</p>
-                                    </div>
-                                </div>
-                                {% endfor %}
-                            </div>
-                        </section>
-
-                        <!-- ACHIEVEMENTS -->
-                        <section class="w-full min-w-0">
-                            <div class="theme-border-divider flex items-center space-x-3 mb-4 pb-2 border-b border-slate-800">
-                                <i class="fas fa-trophy text-indigo-400 text-sm" aria-hidden="true"></i>
-                                <h2 class="font-display text-xs uppercase tracking-widest font-extrabold text-white">{{ ui.achieve_title }}</h2>
-                            </div>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
-                                {% for ach in achievements if ach.type != 'org' %}
-                                <div class="theme-bento-box p-4 rounded-xl bg-slate-900/40 border border-slate-800/60 flex items-start space-x-3 transition-all min-w-0">
-                                    <div class="mt-0.5 text-indigo-400 shrink-0" aria-hidden="true">
-                                        {% if ach.type == 'award' %}<i class="fas fa-award text-sm"></i>
-                                        {% elif ach.type == 'pub' %}<i class="fas fa-book text-sm"></i>
-                                        {% else %}<i class="fas fa-certificate text-sm"></i>{% endif %}
-                                    </div>
-                                    <div class="min-w-0 flex-1">
-                                        <h3 class="font-display text-sm font-bold text-white transition-colors break-words">{{ ach.text_id if ui.current_lang == 'id' else ach.text_en }}</h3>
-                                        <p class="theme-text-muted text-xs font-mono text-slate-400 mt-0.5 break-words">{{ ach.subtext_id if ui.current_lang == 'id' else ach.subtext_en }}</p>
-                                    </div>
-                                </div>
-                                {% endfor %}
-                            </div>
-                        </section>
-
-                    </div>
+            <div>
+                <h1 class="font-display text-2xl md:text-3xl font-extrabold tracking-tight ds-ink">{{ user.name }}</h1>
+                <p class="ds-accent font-mono tracking-wider text-xs uppercase font-bold mt-1">General Manager &amp; Web Developer</p>
+                <div class="ds-muted flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-mono mt-2.5">
+                    <a href="mailto:hello@danielsetiawan.com" class="hover:text-[var(--accent-ink)] transition-colors"><i class="fas fa-envelope ds-accent mr-1.5" aria-hidden="true"></i>hello@danielsetiawan.com</a>
+                    <span><i class="fas fa-map-marker-alt ds-accent mr-1.5" aria-hidden="true"></i>Jakarta, Indonesia</span>
+                    <span><i class="fas fa-globe ds-accent mr-1.5" aria-hidden="true"></i>www.danielsetiawan.com</span>
                 </div>
-
-                <!-- FOOTER -->
-                <footer class="theme-border-divider theme-footer w-full pt-6 mt-6 border-t border-slate-800 text-xs font-mono text-slate-400 flex justify-between items-center gap-4">
-                    <div>&copy; 2026 Daniel Setiawan</div>
-                    <div>All rights reserved.</div>
-                </footer>
-
             </div>
-        </main>
+        </div>
 
+        <button type="button" onclick="window.print()"
+                class="no-print ds-btn-primary inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] text-xs font-mono font-bold rounded-xl shrink-0 cursor-pointer">
+            <i class="fas fa-file-pdf" aria-hidden="true"></i>
+            <span>{{ ui.download_cv }}</span>
+        </button>
     </div>
 
-    <!-- TOMBOL BACK TO TOP -->
-    <button id="back-to-top" type="button" onclick="scrollToTop()" aria-label="Kembali ke atas"
-            class="fixed bottom-6 right-6 w-10 h-10 bg-indigo-600 hover:bg-indigo-500 text-white rounded-full flex items-center justify-center shadow-lg cursor-pointer transition-all duration-300 opacity-0 translate-y-10 pointer-events-none z-50 group">
-        <i class="fas fa-arrow-up text-sm group-hover:-translate-y-0.5 transition-transform" aria-hidden="true"></i>
-    </button>
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-7 text-center" aria-label="{{ 'Ringkasan Dampak Profesional' if ui.current_lang == 'id' else 'Professional Impact Highlights' }}">
+        {% for item in metrics %}
+        <div class="ds-surface rounded-xl px-3 py-3">
+            <div class="ds-accent font-display text-lg font-extrabold">{{ item.value }}</div>
+            <div class="ds-muted text-[11px] font-mono mt-0.5">{{ item.label }}</div>
+        </div>
+        {% endfor %}
+    </div>
+</header>
 
-    <script src="{{ url_for('static', filename='js/theme.js') }}" defer></script>
-    <script>
-        function trackExternalClick(buttonName) {
-            fetch('/api/track-click', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ button: buttonName })
-            }).catch(() => {});
-        }
-    </script>
-</body>
-</html>
+<div class="w-full flex flex-col gap-10">
+    <!-- PROFIL SINGKAT -->
+    <section>
+        <div class="ds-divider flex items-center gap-2.5 mb-4 pb-2 border-b">
+            <i class="fas fa-user ds-accent text-xs" aria-hidden="true"></i>
+            <h2 class="font-display text-xs uppercase tracking-widest font-extrabold ds-ink">{{ ui.about_tag }}</h2>
+        </div>
+        <p class="ds-ink-2 text-sm leading-relaxed whitespace-pre-wrap">{{ ui.bio }}</p>
+    </section>
+
+    <!-- RIWAYAT PROFESIONAL -->
+    <section>
+        <div class="ds-divider flex items-center gap-2.5 mb-6 pb-2 border-b">
+            <i class="fas fa-briefcase ds-accent text-xs" aria-hidden="true"></i>
+            <h2 class="font-display text-xs uppercase tracking-widest font-extrabold ds-ink">{{ ui.history_title }}</h2>
+        </div>
+        <div class="ds-divider space-y-8 pl-4 border-l-2 ml-1">
+            {% for exp in experiences %}
+            <article class="relative pl-5">
+                <span aria-hidden="true" class="absolute -left-[23px] top-1.5 w-3 h-3 rounded-full border-2 border-[var(--accent)] bg-[var(--bg)]"></span>
+                <div class="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-2 mb-2">
+                    <div>
+                        <h3 class="font-display text-base font-bold ds-ink">{{ exp.title_id if ui.current_lang == 'id' else exp.title_en }}</h3>
+                        <p class="ds-accent text-xs font-mono font-semibold mt-0.5">{{ exp.company }}</p>
+                    </div>
+                    <span class="ds-tag text-[11px] font-mono font-semibold uppercase px-2.5 py-0.5 rounded-md shrink-0 w-max">
+                        {{ exp.start_date.strftime('%b %Y') }} — {% if exp.end_date %}{{ exp.end_date.strftime('%b %Y') }}{% else %}{{ 'Sekarang' if ui.current_lang == 'id' else 'Present' }}{% endif %}
+                    </span>
+                </div>
+                <p class="ds-ink-2 text-sm leading-relaxed mb-3 whitespace-pre-wrap">{{ exp.description_id if ui.current_lang == 'id' else exp.description_en }}</p>
+                <div class="flex flex-wrap gap-1.5">
+                    {% for tech in exp.tech_stack.split(',') if tech.strip() %}
+                    <span class="ds-tag text-[11px] font-mono px-2.5 py-0.5 rounded-md">{{ tech.strip() }}</span>
+                    {% endfor %}
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- KEAHLIAN -->
+    <section>
+        <div class="ds-divider flex items-center gap-2.5 mb-6 pb-2 border-b">
+            <i class="fas fa-code ds-accent text-xs" aria-hidden="true"></i>
+            <h2 class="font-display text-xs uppercase tracking-widest font-extrabold ds-ink">{{ ui.skills_title }}</h2>
+        </div>
+        <div class="ds-surface rounded-2xl p-5 md:p-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-5">
+                {% for skill in skills %}
+                <div>
+                    <div class="flex justify-between items-center text-sm mb-2 font-mono gap-2">
+                        <span class="ds-ink font-medium truncate">{{ skill.name_id if ui.current_lang == 'id' else skill.name_en }}</span>
+                        <span class="ds-accent font-bold uppercase text-[11px] shrink-0">{{ skill.level_id if ui.current_lang == 'id' else skill.level_en }}</span>
+                    </div>
+                    <div class="w-full h-1.5 rounded-full overflow-hidden bg-[var(--surface-2)]">
+                        {% if 'Expert' in skill.level_en or 'Ahli' in skill.level_id %}{% set width_val = '95%' %}
+                        {% elif 'Advanced' in skill.level_en or 'Lanjutan' in skill.level_id %}{% set width_val = '80%' %}
+                        {% else %}{% set width_val = '65%' %}{% endif %}
+                        <div class="h-full rounded-full bg-[var(--accent)]" style="width: {{ width_val }};"></div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    <!-- ORGANISASI -->
+    <section>
+        <div class="ds-divider flex items-center gap-2.5 mb-4 pb-2 border-b">
+            <i class="fas fa-sitemap ds-accent text-xs" aria-hidden="true"></i>
+            <h2 class="font-display text-xs uppercase tracking-widest font-extrabold ds-ink">{{ ui.org_title }}</h2>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {% for ach in achievements if ach.type == 'org' %}
+            <div class="ds-surface p-4 rounded-xl flex items-start gap-3">
+                <i class="fas fa-users ds-accent text-sm mt-0.5 shrink-0" aria-hidden="true"></i>
+                <div>
+                    <h3 class="font-display text-sm font-bold ds-ink">{{ ach.text_id if ui.current_lang == 'id' else ach.text_en }}</h3>
+                    <p class="ds-muted text-xs font-mono mt-0.5">{{ ach.subtext_id if ui.current_lang == 'id' else ach.subtext_en }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- PENGHARGAAN & SERTIFIKASI -->
+    <section>
+        <div class="ds-divider flex items-center gap-2.5 mb-4 pb-2 border-b">
+            <i class="fas fa-trophy ds-accent text-xs" aria-hidden="true"></i>
+            <h2 class="font-display text-xs uppercase tracking-widest font-extrabold ds-ink">{{ ui.achieve_title }}</h2>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {% for ach in achievements if ach.type != 'org' %}
+            <div class="ds-surface p-4 rounded-xl flex items-start gap-3">
+                <span class="ds-accent mt-0.5 shrink-0" aria-hidden="true">
+                    {% if ach.type == 'award' %}<i class="fas fa-award text-sm"></i>
+                    {% elif ach.type == 'pub' %}<i class="fas fa-book text-sm"></i>
+                    {% else %}<i class="fas fa-certificate text-sm"></i>{% endif %}
+                </span>
+                <div>
+                    <h3 class="font-display text-sm font-bold ds-ink">{{ ach.text_id if ui.current_lang == 'id' else ach.text_en }}</h3>
+                    <p class="ds-muted text-xs font-mono mt-0.5">{{ ach.subtext_id if ui.current_lang == 'id' else ach.subtext_en }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function trackExternalClick(buttonName) {
+    fetch('/api/track-click', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ button: buttonName })
+    }).catch(() => {});
+}
+</script>
+{% endblock %}

@@ -1,302 +1,155 @@
-<!DOCTYPE html>
-<html lang="{{ ui.current_lang }}" data-theme="dark">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ ui.meta_title }}</title>
-    <meta name="description" content="{{ ui.meta_desc }}">
-    <meta name="author" content="Daniel Setiawan">
-    <meta name="robots" content="index, follow">
+{% extends "base.html" %}
+{% set current_lang = ui.current_lang %}
+{% set active_nav = 'contact' %}
 
-    <!-- OPEN GRAPH -->
-    <meta property="og:title" content="{{ ui.meta_title }}">
-    <meta property="og:description" content="{{ ui.meta_desc }}">
-    <meta property="og:image" content="{{ url_for('static', filename='images/profile-photo-daniel-setiawan.jpg', _external=True) }}">
-    <meta property="og:url" content="{{ request.url }}">
-    <meta property="og:type" content="website">
+{% block title %}{{ ui.meta_title }}{% endblock %}
+{% block meta_desc %}{{ ui.meta_desc }}{% endblock %}
+{% block container_width %}max-w-2xl{% endblock %}
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+{% block extra_head %}
+<meta name="csrf-token" content="{{ csrf_token() }}">
+{% endblock %}
 
-    <!-- Tailwind CSS v4 CDN -->
-    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+{% block content %}
+<header data-enter class="mb-8">
+    <h1 class="font-display text-2xl md:text-3xl font-extrabold tracking-tight ds-ink mb-2">{{ ui.title }}</h1>
+    <p class="ds-ink-2 text-sm leading-relaxed">{{ ui.subtitle }}</p>
+</header>
 
-    <style type="text/theme">
-        @theme {
-            --font-sans: 'Inter', -apple-system, sans-serif;
-            --font-display: 'Plus Jakarta Sans', -apple-system, sans-serif;
-            --font-mono: 'JetBrains Mono', monospace;
-        }
-    </style>
-
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="icon" href="{{ url_for('static', filename='images/favicon.png') }}" type="image/png">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/mode.css') }}">
-
-    <link rel="alternate" hreflang="id" href="{{ request.base_url }}?lang=id" />
-    <link rel="alternate" hreflang="en" href="{{ request.base_url }}?lang=en" />
-    <link rel="alternate" hreflang="x-default" href="{{ request.base_url }}?lang=id" />
-
-    <script>
-        const savedTheme = localStorage.getItem('theme') || 'dark';
-        document.documentElement.setAttribute('data-theme', savedTheme);
-    </script>
-</head>
-
-<body class="bg-[#0b0f19] text-slate-100 min-h-screen font-sans m-0 p-0 transition-colors duration-300">
-    <a href="#main-content" class="skip-link">{{ 'Langsung ke konten utama' if ui.current_lang == 'id' else 'Skip to main content' }}</a>
-
-    <div class="w-full min-h-screen flex flex-col md:flex-row">
-
-        <!-- ================= SIDEBAR NAVIGASI ================= -->
-        <nav aria-label="Navigasi Utama" class="theme-sidebar w-full md:w-24 bg-[#0d1321] border-b md:border-b-0 md:border-r border-slate-800 text-center py-4 md:py-8 flex md:flex-col justify-between md:justify-start items-center px-6 md:px-0 shrink-0 transition-all">
-            <div class="mb-0 md:mb-12 flex justify-center">
-                <a href="/?lang={{ ui.current_lang }}" aria-label="Kembali ke beranda" class="group flex flex-col items-center justify-center text-slate-400 hover:text-indigo-400 transition-colors cursor-pointer">
-                    <img class="theme-logo h-7 md:h-8 w-auto object-contain opacity-85" src="{{ url_for('static', filename='images/logo-daniel-setiawan-white.png') }}" alt="Logo Daniel Setiawan">
-                </a>
-            </div>
-
-            <div class="flex items-center gap-6 md:flex-col md:space-y-8 md:gap-0">
-                <a href="/?lang={{ ui.current_lang }}" class="group flex flex-col items-center justify-center text-slate-400 hover:text-indigo-400 transition-colors cursor-pointer">
-                    <i class="fas fa-th-large text-base md:text-lg mb-1 group-hover:scale-110 transition-transform" aria-hidden="true"></i>
-                    <span class="text-[10px] font-mono tracking-wider font-bold uppercase">Hub</span>
-                </a>
-
-                <a href="/resume?lang={{ ui.current_lang }}" class="group flex flex-col items-center justify-center text-slate-400 hover:text-indigo-400 transition-colors cursor-pointer">
-                    <i class="fas fa-file-alt text-base md:text-lg mb-1 group-hover:scale-110 transition-transform" aria-hidden="true"></i>
-                    <span class="text-[10px] font-mono tracking-wider font-bold uppercase">Resume</span>
-                </a>
-
-                <a href="/showcase?lang={{ ui.current_lang }}" class="group flex flex-col items-center justify-center text-slate-400 hover:text-indigo-400 transition-colors cursor-pointer">
-                    <i class="fas fa-images text-base md:text-lg mb-1 group-hover:scale-110 transition-transform" aria-hidden="true"></i>
-                    <span class="text-[10px] font-mono tracking-wider font-bold uppercase">Works</span>
-                </a>
-
-                <a href="/notes?lang={{ ui.current_lang }}" class="group flex flex-col items-center justify-center text-slate-400 hover:text-indigo-400 transition-colors cursor-pointer">
-                    <i class="fas fa-feather-alt text-base md:text-lg mb-1 group-hover:scale-110 transition-transform" aria-hidden="true"></i>
-                    <span class="text-[10px] font-mono tracking-wider font-bold uppercase">Notes</span>
-                </a>
-
-                <span aria-current="page" class="flex flex-col items-center justify-center text-indigo-400 border-b-2 md:border-b-0 md:border-r-2 border-indigo-500 pb-1 md:py-2 px-2 md:px-0 bg-indigo-500/10 w-full md:w-24">
-                    <i class="fas fa-paper-plane text-base md:text-lg mb-1" aria-hidden="true"></i>
-                    <span class="text-[10px] font-mono tracking-wider font-bold uppercase">Contact</span>
-                </span>
-            </div>
-        </nav>
-
-        <!-- ================= UTAMA / KONTEN CONTACT FORM ================= -->
-        <main id="main-content" class="theme-main-content flex-1 p-5 sm:p-8 md:p-12 bg-[#0b0f19] min-h-screen min-w-0 transition-all">
-            <div class="max-w-2xl mx-auto flex flex-col justify-between h-full w-full">
-
-                <div class="w-full">
-                    <!-- TOP BAR -->
-                    <div class="w-full grid grid-cols-2 items-center mb-12 gap-2">
-                        <div class="justify-self-start">
-                            <a href="/?lang={{ ui.current_lang }}" class="flex items-center space-x-1.5 text-xs uppercase tracking-wider text-slate-400 hover:text-indigo-400 font-mono font-bold transition-colors cursor-pointer">
-                                <i class="fas fa-arrow-left" aria-hidden="true"></i>
-                                <span>{% if ui.current_lang == 'id' %}Kembali ke Hub{% else %}Back to Hub{% endif %}</span>
-                            </a>
-                        </div>
-
-                        <div class="justify-self-end flex items-center gap-2 md:gap-3">
-                            <button type="button" onclick="toggleTheme()" aria-label="Ganti tema gelap atau terang" class="theme-btn-box w-8 h-8 bg-slate-800/80 border border-slate-700 text-slate-300 hover:text-indigo-400 rounded-full flex items-center justify-center cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400">
-                                <i id="theme-icon" class="fas fa-moon text-xs" aria-hidden="true"></i>
-                            </button>
-                            <a href="?lang={{ ui.switch_lang_code }}" aria-label="Ganti bahasa" class="theme-btn-box p-1 bg-slate-800/80 rounded-full border border-slate-700 flex items-center relative w-20 h-8 cursor-pointer select-none group text-[10px] font-mono focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400">
-                                <div class="absolute top-1 bottom-1 w-[34px] bg-indigo-600 rounded-full transition-all duration-300 shadow-sm flex items-center justify-center z-20 {% if ui.current_lang == 'id' %} left-1 {% else %} left-[42px] {% endif %}">
-                                    <span class="text-white font-black uppercase text-[10px]">{{ ui.current_lang }}</span>
-                                </div>
-                                <span class="w-1/2 text-center font-bold text-slate-400 z-10 transition-colors {% if ui.current_lang == 'id' %} opacity-0 {% endif %}">ID</span>
-                                <span class="w-1/2 text-center font-bold text-slate-400 z-10 transition-colors {% if ui.current_lang == 'en' %} opacity-0 {% endif %}">EN</span>
-                            </a>
-                        </div>
-                    </div>
-
-                    <!-- HEADER FORM -->
-                    <header class="mb-8">
-                        <h1 class="font-display text-2xl md:text-3xl font-extrabold tracking-wide uppercase text-white mb-2 transition-colors">{{ ui.title }}</h1>
-                        <p class="theme-text-body text-slate-300 text-sm leading-relaxed font-sans font-normal transition-colors">{{ ui.subtitle }}</p>
-                    </header>
-
-                    {% if booking_url %}
-                    <!-- KARTU PENJADWALAN DISKUSI (CAL.COM / CALENDLY VIA .ENV) -->
-                    <div class="theme-callout-box mb-6 rounded-2xl bg-indigo-500/10 border border-indigo-500/30 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                        <div>
-                            <p class="font-display text-sm font-bold text-indigo-400 mb-1">
-                                <i class="fas fa-calendar-check mr-1.5" aria-hidden="true"></i>
-                                {{ 'Ingin Diskusi Langsung? Jadwalkan Sesi 15 Menit' if ui.current_lang == 'id' else 'Prefer a Quick Call? Book a 15-Min Session' }}
-                            </p>
-                            <p class="theme-text-body text-xs text-slate-300">
-                                {{ 'Pilih slot waktu yang paling nyaman untuk Anda tanpa bolak-balik email.' if ui.current_lang == 'id' else 'Pick a convenient time slot directly without back-and-forth emails.' }}
-                            </p>
-                        </div>
-                        <a href="{{ booking_url }}" target="_blank" rel="noopener noreferrer"
-                           class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-mono font-bold rounded-xl shrink-0 text-center transition-colors">
-                            {{ 'Pilih Jadwal' if ui.current_lang == 'id' else 'Book a Slot' }}
-                            <i class="fas fa-external-link-alt ml-1 text-[10px]" aria-hidden="true"></i>
-                        </a>
-                    </div>
-                    {% endif %}
-
-                    <!-- SEKSI FORM UTAMA -->
-                    <div class="theme-bento-box bg-[#0d1321]/30 rounded-2xl p-5 md:p-6 border border-slate-800/60 w-full shadow-sm">
-                        <form id="contact-form" onsubmit="submitForm(event)" class="space-y-5 w-full font-sans text-sm">
-                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-
-                            <div>
-                                <label for="contact-category" class="block text-xs font-mono text-slate-300 mb-1.5 uppercase font-bold">{{ ui.label_category }}</label>
-                                <select id="contact-category" name="category" onchange="handleCategoryChange(this.value)"
-                                        class="w-full bg-[#0b0f19]/60 border border-slate-700 rounded-xl px-4 py-2.5 text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 font-sans text-sm transition-colors">
-                                    {% for cat in contact_categories %}
-                                    <option value="{{ cat.key }}">{{ cat.label }}</option>
-                                    {% endfor %}
-                                </select>
-                            </div>
-
-                            <!-- CALLOUT KONTEKSTUAL CROSS-SELL SURYA ABADI PRINTING -->
-                            <div id="printing-callout" class="theme-callout-box hidden rounded-xl bg-indigo-500/10 border border-indigo-500/30 p-4 text-xs leading-relaxed text-slate-200">
-                                <p class="font-display font-bold text-indigo-400 mb-1">{{ ui.printing_hint_title }}</p>
-                                <p class="mb-2.5">{{ ui.printing_hint_body }}</p>
-                                <a href="https://suryaabadiprinting.com" target="_blank" rel="noopener noreferrer"
-                                   class="inline-flex items-center gap-1.5 font-mono font-bold text-indigo-400 hover:underline">
-                                    <span>{{ ui.printing_hint_cta }}</span>
-                                    <i class="fas fa-external-link-alt text-[10px]" aria-hidden="true"></i>
-                                </a>
-                            </div>
-
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <div>
-                                    <label for="contact-name" class="block text-xs font-mono text-slate-300 mb-1.5 uppercase font-bold">{{ ui.label_name }}</label>
-                                    <input id="contact-name" type="text" name="name" maxlength="100" autocomplete="name" required
-                                           class="w-full bg-[#0b0f19]/60 border border-slate-700 rounded-xl px-4 py-2.5 text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 font-sans text-sm transition-colors">
-                                </div>
-                                <div>
-                                    <label for="contact-email" class="block text-xs font-mono text-slate-300 mb-1.5 uppercase font-bold">{{ ui.label_email }}</label>
-                                    <input id="contact-email" type="email" name="email" maxlength="100" autocomplete="email" required
-                                           class="w-full bg-[#0b0f19]/60 border border-slate-700 rounded-xl px-4 py-2.5 text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 font-sans text-sm transition-colors">
-                                </div>
-                            </div>
-
-                            <div>
-                                <label for="contact-subject" class="block text-xs font-mono text-slate-300 mb-1.5 uppercase font-bold">{{ ui.label_subject }}</label>
-                                <input id="contact-subject" type="text" name="subject" maxlength="150" required
-                                       class="w-full bg-[#0b0f19]/60 border border-slate-700 rounded-xl px-4 py-2.5 text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 font-sans text-sm transition-colors">
-                            </div>
-
-                            <div>
-                                <label for="contact-message" class="block text-xs font-mono text-slate-300 mb-1.5 uppercase font-bold">{{ ui.label_message }}</label>
-                                <textarea id="contact-message" name="message" rows="5" maxlength="5000" required
-                                          class="w-full bg-[#0b0f19]/60 border border-slate-700 rounded-xl px-4 py-2.5 text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 font-sans text-sm transition-colors resize-none"></textarea>
-                            </div>
-
-                            <!-- TURNSTILE CONTAINER -->
-                            <div class="my-4 min-h-[65px] flex justify-start">
-                                <div id="turnstile-widget" class="cf-turnstile" data-sitekey="{{ turnstile_site_key }}" data-action="contact_submit" data-theme="auto" data-mode="managed"></div>
-                            </div>
-
-                            <div id="form-status" role="status" aria-live="polite" class="hidden text-xs font-mono p-3 rounded-xl transition-all"></div>
-
-                            <button type="submit" id="submit-btn"
-                                    class="w-full sm:w-auto px-6 py-3 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl transition-all shadow-md flex items-center justify-center space-x-2 cursor-pointer font-display font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400">
-                                <span>{{ ui.btn_send }}</span>
-                                <i class="fas fa-paper-plane text-xs" aria-hidden="true"></i>
-                            </button>
-                        </form>
-                    </div>
-                </div>
-
-                <!-- FOOTER -->
-                <footer class="theme-border-divider theme-footer w-full pt-6 mt-12 border-t border-slate-800 text-xs font-mono text-slate-400 flex justify-between items-center gap-4">
-                    <div>&copy; 2026 Daniel Setiawan</div>
-                    <div>All rights reserved.</div>
-                </footer>
-
-            </div>
-        </main>
-
+{% if booking_url %}
+<div class="ds-callout mb-6 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div>
+        <p class="font-display text-sm font-bold ds-accent mb-1">
+            <i class="fas fa-calendar-check mr-1.5" aria-hidden="true"></i>
+            {{ 'Ingin Diskusi Langsung? Jadwalkan Sesi 15 Menit' if ui.current_lang == 'id' else 'Prefer a Quick Call? Book a 15-Min Session' }}
+        </p>
+        <p class="ds-ink-2 text-xs">
+            {{ 'Pilih slot waktu yang paling nyaman tanpa bolak-balik email.' if ui.current_lang == 'id' else 'Pick a convenient time slot directly without back-and-forth emails.' }}
+        </p>
     </div>
+    <a href="{{ booking_url }}" target="_blank" rel="noopener noreferrer"
+       class="ds-btn-primary px-4 py-2.5 min-h-[44px] text-xs font-mono font-bold rounded-xl shrink-0 inline-flex items-center justify-center gap-1.5">
+        <span>{{ 'Pilih Jadwal' if ui.current_lang == 'id' else 'Book a Slot' }}</span>
+        <i class="fas fa-external-link-alt text-[10px]" aria-hidden="true"></i>
+    </a>
+</div>
+{% endif %}
 
-    <!-- TOMBOL BACK TO TOP -->
-    <button id="back-to-top" type="button" onclick="scrollToTop()" aria-label="Kembali ke atas"
-            class="fixed bottom-6 right-6 w-10 h-10 bg-indigo-600 hover:bg-indigo-500 text-white rounded-full flex items-center justify-center shadow-lg cursor-pointer transition-all duration-300 opacity-0 translate-y-10 pointer-events-none z-50 group">
-        <i class="fas fa-arrow-up text-sm group-hover:-translate-y-0.5 transition-transform" aria-hidden="true"></i>
-    </button>
+<div class="ds-surface rounded-2xl p-5 md:p-6">
+    <form id="contact-form" onsubmit="submitForm(event)" class="space-y-5 w-full font-sans text-sm">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
-    <script src="{{ url_for('static', filename='js/theme.js') }}" defer></script>
-    <script>
-        const CSRF_TOKEN = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+        <div>
+            <label for="contact-category" class="block text-xs font-mono ds-ink-2 mb-1.5 uppercase font-bold">{{ ui.label_category }}</label>
+            <select id="contact-category" name="category" onchange="handleCategoryChange(this.value)"
+                    class="ds-input w-full rounded-xl px-4 py-2.5 min-h-[44px] text-sm">
+                {% for cat in contact_categories %}
+                <option value="{{ cat.key }}">{{ cat.label }}</option>
+                {% endfor %}
+            </select>
+        </div>
 
-        function syncTurnstileTheme() {
-            const widget = document.getElementById('turnstile-widget');
-            if (widget) {
-                const theme = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
-                widget.setAttribute('data-theme', theme);
-            }
-        }
-        window.onThemeChanged = syncTurnstileTheme;
-        syncTurnstileTheme();
+        <div id="printing-callout" class="ds-callout hidden rounded-xl p-4 text-xs leading-relaxed">
+            <p class="font-display font-bold ds-accent mb-1">{{ ui.printing_hint_title }}</p>
+            <p class="mb-2.5 ds-ink-2">{{ ui.printing_hint_body }}</p>
+            <a href="https://suryaabadiprinting.com" target="_blank" rel="noopener noreferrer"
+               class="inline-flex items-center gap-1.5 font-mono font-bold ds-accent hover:underline">
+                <span>{{ ui.printing_hint_cta }}</span>
+                <i class="fas fa-external-link-alt text-[10px]" aria-hidden="true"></i>
+            </a>
+        </div>
 
-        function handleCategoryChange(val) {
-            const callout = document.getElementById('printing-callout');
-            if (!callout) return;
-            if (val === 'printing') {
-                callout.classList.remove('hidden');
-            } else {
-                callout.classList.add('hidden');
-            }
-        }
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+                <label for="contact-name" class="block text-xs font-mono ds-ink-2 mb-1.5 uppercase font-bold">{{ ui.label_name }}</label>
+                <input id="contact-name" type="text" name="name" maxlength="100" autocomplete="name" required
+                       class="ds-input w-full rounded-xl px-4 py-2.5 min-h-[44px] text-sm">
+            </div>
+            <div>
+                <label for="contact-email" class="block text-xs font-mono ds-ink-2 mb-1.5 uppercase font-bold">{{ ui.label_email }}</label>
+                <input id="contact-email" type="email" name="email" maxlength="100" autocomplete="email" required
+                       class="ds-input w-full rounded-xl px-4 py-2.5 min-h-[44px] text-sm">
+            </div>
+        </div>
 
-        function submitForm(event) {
-            event.preventDefault();
-            const form = document.getElementById('contact-form');
-            const statusDiv = document.getElementById('form-status');
-            const submitBtn = document.getElementById('submit-btn');
-            const formData = new FormData(form);
+        <div>
+            <label for="contact-subject" class="block text-xs font-mono ds-ink-2 mb-1.5 uppercase font-bold">{{ ui.label_subject }}</label>
+            <input id="contact-subject" type="text" name="subject" maxlength="150" required
+                   class="ds-input w-full rounded-xl px-4 py-2.5 min-h-[44px] text-sm">
+        </div>
 
-            submitBtn.disabled = true;
-            submitBtn.innerHTML = `<span>{{ ui.btn_sending }}</span><i class="fas fa-spinner animate-spin text-xs" aria-hidden="true"></i>`;
+        <div>
+            <label for="contact-message" class="block text-xs font-mono ds-ink-2 mb-1.5 uppercase font-bold">{{ ui.label_message }}</label>
+            <textarea id="contact-message" name="message" rows="5" maxlength="5000" required
+                      class="ds-input w-full rounded-xl px-4 py-2.5 text-sm resize-none"></textarea>
+        </div>
 
-            const langParam = new URLSearchParams(window.location.search).get('lang') || 'id';
-            fetch(`/contact/submit?lang=${encodeURIComponent(langParam)}`, {
-                method: 'POST',
-                headers: { 'X-CSRFToken': CSRF_TOKEN, 'X-Requested-With': 'XMLHttpRequest' },
-                body: formData
-            })
-            .then(response => response.json().then(data => ({ status: response.status, body: data })))
-            .then(res => {
-                statusDiv.classList.remove('hidden', 'bg-emerald-500/10', 'text-emerald-400', 'bg-rose-500/10', 'text-rose-400');
-                statusDiv.classList.add('block');
+        <div class="my-4 min-h-[65px] flex justify-start">
+            <div id="turnstile-widget" class="cf-turnstile" data-sitekey="{{ turnstile_site_key }}" data-action="contact_submit" data-theme="auto" data-mode="managed"></div>
+        </div>
 
-                if (res.status === 200) {
-                    statusDiv.classList.add('bg-emerald-500/10', 'text-emerald-400');
-                    statusDiv.textContent = res.body.message;
-                    form.reset();
-                    handleCategoryChange('general');
-                    if (typeof turnstile !== 'undefined') {
-                        turnstile.reset();
-                    }
-                } else {
-                    statusDiv.classList.add('bg-rose-500/10', 'text-rose-400');
-                    statusDiv.textContent = res.body.message;
-                    // Token Turnstile bersifat sekali pakai; reset agar user bisa mencoba lagi
-                    if (typeof turnstile !== 'undefined') {
-                        turnstile.reset();
-                    }
-                }
-            })
-            .catch(() => {
-                statusDiv.classList.remove('hidden', 'bg-emerald-500/10', 'text-emerald-400');
-                statusDiv.classList.add('block', 'bg-rose-500/10', 'text-rose-400');
-                statusDiv.textContent = "Error network. Try again.";
-            })
-            .finally(() => {
-                submitBtn.disabled = false;
-                submitBtn.innerHTML = `<span>{{ ui.btn_send }}</span><i class="fas fa-paper-plane text-xs" aria-hidden="true"></i>`;
-            });
-        }
-    </script>
-    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
-</body>
-</html>
+        <div id="form-status" role="status" aria-live="polite" class="hidden text-xs font-mono p-3 rounded-xl"></div>
+
+        <button type="submit" id="submit-btn"
+                class="ds-btn-primary w-full sm:w-auto px-6 py-3 min-h-[44px] rounded-xl flex items-center justify-center gap-2 cursor-pointer font-display font-bold">
+            <span>{{ ui.btn_send }}</span>
+            <i class="fas fa-paper-plane text-xs" aria-hidden="true"></i>
+        </button>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const CSRF_TOKEN = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+
+function syncTurnstileTheme() {
+    const w = document.getElementById('turnstile-widget');
+    if (w) w.setAttribute('data-theme', document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark');
+}
+window.onThemeChanged = syncTurnstileTheme;
+syncTurnstileTheme();
+
+function handleCategoryChange(val) {
+    const c = document.getElementById('printing-callout');
+    if (c) c.classList.toggle('hidden', val !== 'printing');
+}
+
+function submitForm(event) {
+    event.preventDefault();
+    const form = document.getElementById('contact-form');
+    const statusDiv = document.getElementById('form-status');
+    const submitBtn = document.getElementById('submit-btn');
+
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = `<span>{{ ui.btn_sending }}</span><i class="fas fa-spinner animate-spin text-xs" aria-hidden="true"></i>`;
+
+    const langParam = new URLSearchParams(window.location.search).get('lang') || 'id';
+    fetch(`/contact/submit?lang=${encodeURIComponent(langParam)}`, {
+        method: 'POST',
+        headers: { 'X-CSRFToken': CSRF_TOKEN, 'X-Requested-With': 'XMLHttpRequest' },
+        body: new FormData(form)
+    })
+    .then(r => r.json().then(body => ({ status: r.status, body })))
+    .then(res => {
+        statusDiv.classList.remove('hidden');
+        statusDiv.style.backgroundColor = res.status === 200 ? 'var(--ok-bg)' : 'var(--danger-bg)';
+        statusDiv.style.color = res.status === 200 ? 'var(--ok-ink)' : 'var(--danger-ink)';
+        statusDiv.textContent = res.body.message;
+        if (res.status === 200) { form.reset(); handleCategoryChange('general'); }
+        if (typeof turnstile !== 'undefined') turnstile.reset();
+    })
+    .catch(() => {
+        statusDiv.classList.remove('hidden');
+        statusDiv.style.backgroundColor = 'var(--danger-bg)';
+        statusDiv.style.color = 'var(--danger-ink)';
+        statusDiv.textContent = "Error network. Try again.";
+    })
+    .finally(() => {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = `<span>{{ ui.btn_send }}</span><i class="fas fa-paper-plane text-xs" aria-hidden="true"></i>`;
+    });
+}
+</script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+{% endblock %}

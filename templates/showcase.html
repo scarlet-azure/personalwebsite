@@ -1,520 +1,263 @@
-<!DOCTYPE html>
-<html lang="{{ lang }}" data-theme="dark">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ ui.meta_title }}</title>
-    <meta name="description" content="{{ ui.meta_desc }}">
-    <meta name="author" content="Daniel Setiawan">
-    <meta name="robots" content="index, follow">
+{% extends "base.html" %}
+{% set current_lang = lang %}
+{% set active_nav = 'showcase' %}
 
-    <!-- OPEN GRAPH -->
-    <meta property="og:title" content="{{ ui.meta_title }}">
-    <meta property="og:description" content="{{ ui.meta_desc }}">
-    <meta property="og:image" content="{{ url_for('static', filename='images/profile-photo-daniel-setiawan.jpg', _external=True) }}">
-    <meta property="og:url" content="{{ request.url }}">
-    <meta property="og:type" content="website">
+{% block title %}{{ ui.meta_title }}{% endblock %}
+{% block meta_desc %}{{ ui.meta_desc }}{% endblock %}
+{% block container_width %}max-w-4xl{% endblock %}
+{% block back_label %}{{ ui.back }}{% endblock %}
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@500;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+{% block content %}
+<header data-enter class="mb-10">
+    <p class="ds-accent font-mono text-xs uppercase tracking-widest font-bold mb-2">{{ ui.badge_top }}</p>
+    <h1 class="font-display text-2xl md:text-3xl font-extrabold ds-ink tracking-tight mb-2">{{ ui.title }}</h1>
+    <p class="ds-ink-2 text-sm max-w-2xl leading-relaxed">{{ ui.subtitle }}</p>
+</header>
 
-    <!-- Tailwind CSS v4 CDN -->
-    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-
-    <style type="text/theme">
-        @theme {
-            --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            --font-display: 'Plus Jakarta Sans', -apple-system, sans-serif;
-            --font-mono: 'JetBrains Mono', monospace;
-        }
-    </style>
-
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="icon" href="{{ url_for('static', filename='images/favicon.png') }}" type="image/png">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/mode.css') }}">
-    <link rel="alternate" hreflang="id" href="{{ request.base_url }}?lang=id" />
-    <link rel="alternate" hreflang="en" href="{{ request.base_url }}?lang=en" />
-    <link rel="alternate" hreflang="x-default" href="{{ request.base_url }}?lang=id" />
-
-    <script>
-        const savedTheme = localStorage.getItem('theme') || 'dark';
-        document.documentElement.setAttribute('data-theme', savedTheme);
-    </script>
-</head>
-
-<body class="bg-[#0b0f19] text-slate-100 min-h-screen font-sans m-0 p-0 transition-colors duration-300 selection:bg-indigo-500/30 selection:text-indigo-200">
-    <a href="#main-content" class="skip-link">{{ 'Langsung ke konten utama' if lang == 'id' else 'Skip to main content' }}</a>
-
-    <div class="w-full min-h-screen flex flex-col md:flex-row">
-
-        <!-- ================= SIDEBAR NAVIGASI ================= -->
-        <nav aria-label="Navigasi Utama" class="theme-sidebar w-full md:w-24 bg-[#0d1321] border-b md:border-b-0 md:border-r border-slate-800/80 text-center py-4 md:py-8 flex md:flex-col justify-between md:justify-start items-center px-6 md:px-0 shrink-0 z-30">
-            <div class="mb-0 md:mb-12 flex justify-center">
-                <a href="/?lang={{ lang }}" aria-label="Kembali ke beranda" class="group flex flex-col items-center justify-center text-slate-400 hover:text-indigo-400 transition-colors cursor-pointer">
-                    <img class="theme-logo h-7 md:h-8 w-auto object-contain opacity-85" src="{{ url_for('static', filename='images/logo-daniel-setiawan-white.png') }}" alt="Logo Daniel Setiawan">
-                </a>
+<div class="w-full flex flex-col gap-14">
+    <!-- SECTION 1: WEB & AI ENGINEERING -->
+    <section>
+        <div class="ds-divider flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-3 border-b">
+            <div class="flex items-center gap-2.5">
+                <i class="fas fa-microchip ds-accent text-sm" aria-hidden="true"></i>
+                <h2 class="font-display text-xs font-extrabold uppercase tracking-widest ds-ink">{{ ui.sec_web }}</h2>
             </div>
 
-            <div class="flex items-center gap-6 md:flex-col md:space-y-8 md:gap-0">
-                <a href="/?lang={{ lang }}" class="group flex flex-col items-center justify-center text-slate-400 hover:text-indigo-400 transition-colors cursor-pointer">
-                    <i class="fas fa-th-large text-base md:text-lg mb-1 group-hover:scale-110 transition-transform" aria-hidden="true"></i>
-                    <span class="text-[10px] font-mono tracking-wider font-bold uppercase">Hub</span>
-                </a>
-
-                <a href="/resume?lang={{ lang }}" class="group flex flex-col items-center justify-center text-slate-400 hover:text-indigo-400 transition-colors cursor-pointer">
-                    <i class="fas fa-file-alt text-base md:text-lg mb-1 group-hover:scale-110 transition-transform" aria-hidden="true"></i>
-                    <span class="text-[10px] font-mono tracking-wider font-bold uppercase">Resume</span>
-                </a>
-
-                <span aria-current="page" class="flex flex-col items-center justify-center text-indigo-400 border-b-2 md:border-b-0 md:border-r-2 border-indigo-500 pb-1 md:py-2 px-2 md:px-0 bg-indigo-500/10 w-full md:w-24">
-                    <i class="fas fa-images text-base md:text-lg mb-1" aria-hidden="true"></i>
-                    <span class="text-[10px] font-mono tracking-wider font-bold uppercase">Works</span>
-                </span>
-
-                <a href="/notes?lang={{ lang }}" class="group flex flex-col items-center justify-center text-slate-400 hover:text-indigo-400 transition-colors cursor-pointer">
-                    <i class="fas fa-feather-alt text-base md:text-lg mb-1 group-hover:scale-110 transition-transform" aria-hidden="true"></i>
-                    <span class="text-[10px] font-mono tracking-wider font-bold uppercase">Notes</span>
-                </a>
-
-                <a href="/contact?lang={{ lang }}" class="group flex flex-col items-center justify-center text-slate-400 hover:text-indigo-400 transition-colors cursor-pointer">
-                    <i class="fas fa-paper-plane text-base md:text-lg mb-1 group-hover:scale-110 transition-transform" aria-hidden="true"></i>
-                    <span class="text-[10px] font-mono tracking-wider font-bold uppercase">Contact</span>
-                </a>
+            {% if categories %}
+            <div class="flex flex-wrap items-center gap-1.5 font-mono text-xs" role="group" aria-label="Filter kategori proyek">
+                <button type="button" data-filter="all" class="filter-btn active px-3.5 py-2 min-h-[40px] rounded-lg font-bold cursor-pointer">{{ ui.tab_all }}</button>
+                {% for cat in categories %}
+                <button type="button" data-filter="{{ cat }}" class="filter-btn px-3.5 py-2 min-h-[40px] rounded-lg cursor-pointer">{{ cat }}</button>
+                {% endfor %}
             </div>
-        </nav>
+            {% endif %}
+        </div>
 
-        <!-- ================= KONTEN UTAMA ================= -->
-        <main id="main-content" class="theme-main-content flex-1 p-5 sm:p-8 md:p-12 bg-[#0b0f19] min-h-screen min-w-0 overflow-x-hidden">
-            <div class="max-w-4xl mx-auto flex flex-col justify-between h-full w-full">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="web-projects-grid">
+            {% for project in projects %}
+            <article data-category="{{ project.category or 'Web App' }}"
+                     class="project-card ds-card-link group rounded-2xl p-5 flex flex-col justify-between">
+                <div>
+                    <div class="ds-surface-2 overflow-hidden rounded-xl aspect-video mb-4 flex items-center justify-center relative min-h-[175px]">
+                        {% if project.image_filename and project.image_filename != 'default_placeholder.png' %}
+                        <img src="{{ url_for('static', filename='uploads/' ~ project.image_filename) }}"
+                             alt="{{ project.title }}" loading="lazy"
+                             class="showcase-img ds-photo-zoom w-full h-full object-cover">
+                        <div class="img-fallback hidden ds-muted font-mono text-xs flex-col items-center justify-center gap-2 px-4 text-center">
+                            <i class="fas fa-terminal text-2xl ds-accent" aria-hidden="true"></i>
+                            <span>{{ project.title }}</span>
+                        </div>
+                        {% else %}
+                        <div class="ds-muted font-mono text-xs flex flex-col items-center justify-center gap-2 px-4 text-center">
+                            <i class="fas fa-terminal text-2xl ds-accent" aria-hidden="true"></i>
+                            <span>{{ project.title }}</span>
+                        </div>
+                        {% endif %}
 
-                <div class="w-full">
-                    <!-- TOP BAR -->
-                    <div class="w-full flex justify-between items-center mb-10 gap-2">
-                        <a href="/?lang={{ lang }}" class="flex items-center space-x-1.5 text-xs uppercase tracking-wider text-slate-400 hover:text-indigo-400 font-mono font-bold transition-colors cursor-pointer">
-                            <i class="fas fa-arrow-left" aria-hidden="true"></i>
-                            <span>{{ ui.back }}</span>
-                        </a>
-
-                        <div class="flex items-center gap-2 md:gap-3">
-                            <button type="button" onclick="toggleTheme()" aria-label="Ganti tema gelap atau terang" class="theme-btn-box w-8 h-8 bg-slate-800/80 border border-slate-700/60 text-slate-300 hover:text-indigo-400 rounded-full flex items-center justify-center cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400">
-                                <i id="theme-icon" class="fas fa-moon text-xs" aria-hidden="true"></i>
-                            </button>
-                            <a href="?lang={% if lang == 'id' %}en{% else %}id{% endif %}" aria-label="Ganti bahasa" class="theme-btn-box p-1 bg-slate-800/80 rounded-full border border-slate-700/60 flex items-center relative w-20 h-8 cursor-pointer select-none group text-[10px] font-mono focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400">
-                                <div class="absolute top-1 bottom-1 w-[34px] bg-indigo-600 rounded-full transition-all duration-300 shadow-sm flex items-center justify-center z-20 {% if lang == 'id' %} left-1 {% else %} left-[42px] {% endif %}">
-                                    <span class="text-white font-black uppercase text-[10px]">{{ lang }}</span>
-                                </div>
-                                <span class="w-1/2 text-center font-bold text-slate-400 z-10 {% if lang == 'id' %} opacity-0 {% endif %}">ID</span>
-                                <span class="w-1/2 text-center font-bold text-slate-400 z-10 {% if lang == 'en' %} opacity-0 {% endif %}">EN</span>
-                            </a>
+                        <div class="absolute top-2.5 left-2.5 right-2.5 flex justify-between items-center pointer-events-none">
+                            <span class="ds-tag-accent px-2.5 py-0.5 text-[10px] font-mono font-bold uppercase rounded-md bg-[var(--bg)]/90">
+                                {{ project.category or 'Web App' }}
+                            </span>
+                            {% if project.is_featured %}
+                            <span class="px-2.5 py-0.5 text-[10px] font-mono font-bold uppercase bg-[var(--accent)] text-white rounded-md">
+                                {{ ui.featured }}
+                            </span>
+                            {% endif %}
                         </div>
                     </div>
 
-                    <!-- HEADER KONTEN -->
-                    <header class="mb-10 text-center md:text-left">
-                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 font-mono text-[11px] uppercase tracking-wider mb-3">
-                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" aria-hidden="true"></span>
-                            <span>{{ ui.badge_top }}</span>
-                        </div>
-                        <h1 class="font-display text-2xl md:text-3xl font-extrabold text-white tracking-wide uppercase mb-2">{{ ui.title }}</h1>
-                        <p class="theme-text-body text-sm text-slate-300 max-w-2xl leading-relaxed">{{ ui.subtitle }}</p>
-                    </header>
+                    <h3 class="font-display text-base font-bold ds-ink group-hover:text-[var(--accent-ink)] transition-colors mb-2">
+                        {% if project.slug %}
+                        <a href="/showcase/{{ project.slug }}?lang={{ lang }}" class="hover:underline">{{ project.title }}</a>
+                        {% else %}{{ project.title }}{% endif %}
+                    </h3>
 
-                    <!-- SEKSI PORTFOLIO -->
-                    <div class="w-full flex flex-col gap-14 items-start">
+                    <p class="ds-ink-2 text-sm leading-relaxed mb-4">
+                        {{ project.challenge_id if lang == 'id' else project.challenge_en }}
+                    </p>
 
-                        <!-- SECTION 1: AI LAB & WEB ENGINEERING -->
-                        <section class="w-full">
-                            <div class="theme-border-divider flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-3 border-b border-slate-800/80">
-                                <div class="flex items-center space-x-3">
-                                    <i class="fas fa-microchip text-emerald-400 text-sm" aria-hidden="true"></i>
-                                    <h2 class="font-display text-xs font-extrabold uppercase tracking-widest text-white">{{ ui.sec_web }}</h2>
-                                </div>
-
-                                {% if categories %}
-                                <div class="flex flex-wrap items-center gap-1.5 font-mono text-[11px]" role="group" aria-label="Filter kategori proyek">
-                                    <button type="button" data-filter="all" class="filter-btn active px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-bold transition-all cursor-pointer">
-                                        {{ ui.tab_all }}
-                                    </button>
-                                    {% for cat in categories %}
-                                    <button type="button" data-filter="{{ cat }}" class="filter-btn px-3 py-1.5 rounded-lg bg-slate-800/70 text-slate-300 hover:text-white border border-slate-700/50 transition-all cursor-pointer">
-                                        {{ cat }}
-                                    </button>
-                                    {% endfor %}
-                                </div>
-                                {% endif %}
-                            </div>
-
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 w-full" id="web-projects-grid">
-                                {% for project in projects %}
-                                <article data-category="{{ project.category or 'Web App' }}"
-                                         class="project-card theme-bento-box group relative border {% if project.is_featured %} border-indigo-500/40 shadow-[0_0_25px_rgba(99,102,241,0.08)] {% else %} border-slate-800/60 {% endif %} bg-[#0d1321]/40 rounded-2xl p-5 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 hover:border-indigo-500/50">
-
-                                    <div>
-                                        <!-- THUMBNAIL + SAFE FALLBACK (TANPA 404 & TANPA innerHTML XSS) -->
-                                        <div class="theme-thumb-bg overflow-hidden rounded-xl bg-[#0b0f19] aspect-video mb-4 border border-slate-800/80 flex items-center justify-center relative min-h-[175px]">
-                                            {% if project.image_filename and project.image_filename != 'default_placeholder.png' %}
-                                            <img src="{{ url_for('static', filename='uploads/' ~ project.image_filename) }}"
-                                                 alt="Pratinjau {{ project.title }}"
-                                                 loading="lazy"
-                                                 class="showcase-img w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                                            <div class="img-fallback hidden text-slate-400 font-mono text-xs flex-col items-center justify-center gap-2 px-4 text-center">
-                                                <i class="fas fa-terminal text-2xl text-indigo-500/60" aria-hidden="true"></i>
-                                                <span>{{ project.title }}</span>
-                                            </div>
-                                            {% else %}
-                                            <div class="text-slate-400 font-mono text-xs flex flex-col items-center justify-center gap-2 px-4 text-center">
-                                                <i class="fas fa-terminal text-2xl text-indigo-500/60" aria-hidden="true"></i>
-                                                <span>{{ project.title }}</span>
-                                            </div>
-                                            {% endif %}
-
-                                            <!-- Top Badges -->
-                                            <div class="absolute top-2.5 left-2.5 right-2.5 flex justify-between items-center pointer-events-none">
-                                                <span class="px-2.5 py-0.5 text-[10px] font-mono font-bold uppercase bg-slate-950/85 backdrop-blur-md text-emerald-400 rounded-md border border-emerald-500/20">
-                                                    {{ project.category or 'Web App' }}
-                                                </span>
-                                                {% if project.is_featured %}
-                                                <span class="px-2.5 py-0.5 text-[10px] font-mono font-bold uppercase bg-indigo-600/90 backdrop-blur-md text-white rounded-md shadow-sm flex items-center gap-1">
-                                                    <i class="fas fa-star text-[9px] text-amber-300" aria-hidden="true"></i> {{ ui.featured }}
-                                                </span>
-                                                {% endif %}
-                                            </div>
-                                        </div>
-
-                                        <!-- JUDUL & DESKRIPSI -->
-                                        <h3 class="font-display text-base font-bold text-white group-hover:text-indigo-400 transition-colors mb-2">
-                                            {% if project.slug %}
-                                            <a href="/showcase/{{ project.slug }}?lang={{ lang }}" class="hover:underline">{{ project.title }}</a>
-                                            {% else %}
-                                            {{ project.title }}
-                                            {% endif %}
-                                        </h3>
-
-                                        <p class="theme-text-body text-sm text-slate-300 leading-relaxed font-sans mb-4">
-                                            {{ project.challenge_id if lang == 'id' else project.challenge_en }}
-                                        </p>
-
-                                        <!-- TECH STACK -->
-                                        <div class="flex flex-wrap gap-1.5 mb-5">
-                                            {% for tech in project.tech_stack.split(',') if tech.strip() %}
-                                            <span class="theme-badge text-[11px] font-mono bg-slate-800/60 text-slate-200 border border-slate-700/50 px-2 py-0.5 rounded-md">
-                                                {{ tech.strip() }}
-                                            </span>
-                                            {% endfor %}
-                                        </div>
-                                    </div>
-
-                                    <!-- ACTION BUTTONS -->
-                                    <div class="flex flex-wrap items-center gap-2 text-xs font-mono pt-3 border-t border-slate-800/50 theme-border-divider">
-                                        {% if project.live_url and project.live_url != '#' %}
-                                        <button type="button"
-                                                data-preview-title="{{ project.title }}"
-                                                data-preview-url="{{ project.live_url }}"
-                                                class="btn-live-preview px-3.5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-xl transition-all flex items-center cursor-pointer text-xs shadow-sm">
-                                            <i class="fas fa-play text-[10px] mr-1.5" aria-hidden="true"></i> {{ ui.btn_preview }}
-                                        </button>
-                                        <a href="{{ project.live_url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ ui.btn_demo }} {{ project.title }}" title="{{ ui.btn_demo }}"
-                                           class="theme-secondary-btn px-3 py-2 bg-slate-800/80 hover:bg-slate-700 text-slate-200 border border-slate-700/60 rounded-xl transition-colors flex items-center cursor-pointer text-xs">
-                                            <i class="fas fa-external-link-alt text-[11px]" aria-hidden="true"></i>
-                                        </a>
-                                        {% endif %}
-
-                                        {% if project.slug %}
-                                        <a href="/showcase/{{ project.slug }}?lang={{ lang }}"
-                                           class="theme-secondary-btn px-3 py-2 bg-slate-800/80 hover:bg-slate-700 text-slate-200 border border-slate-700/60 rounded-xl transition-colors flex items-center cursor-pointer text-xs">
-                                            <i class="fas fa-book-open text-[10px] mr-1.5" aria-hidden="true"></i> {{ 'Detail' if lang == 'id' else 'Case Study' }}
-                                        </a>
-                                        {% endif %}
-
-                                        {% if project.github_url %}
-                                        <a href="{{ project.github_url }}" target="_blank" rel="noopener noreferrer"
-                                           class="theme-secondary-btn px-3.5 py-2 bg-slate-800/80 hover:bg-slate-700 text-slate-200 border border-slate-700/60 rounded-xl transition-colors flex items-center cursor-pointer text-xs ml-auto">
-                                            <i class="fab fa-github mr-1.5" aria-hidden="true"></i> Source
-                                        </a>
-                                        {% endif %}
-                                    </div>
-                                </article>
-                                {% else %}
-                                <p class="text-xs font-mono text-slate-400 py-4">{{ ui.empty_web }}</p>
-                                {% endfor %}
-                            </div>
-                        </section>
-
-                        <!-- SECTION 2: CETAK / PRODUKSI -->
-                        <section class="w-full">
-                            <div class="theme-border-divider flex items-center space-x-3 mb-6 pb-2 border-b border-slate-800/80">
-                                <i class="fas fa-print text-indigo-400 text-xs" aria-hidden="true"></i>
-                                <h2 class="font-display text-xs font-extrabold uppercase tracking-widest text-white">{{ ui.sec_print }}</h2>
-                            </div>
-
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 w-full">
-                                {% for item in gallery %}
-                                {% set item_title = item.title_id if lang == 'id' else item.title_en %}
-                                <article class="theme-bento-box group relative overflow-hidden rounded-2xl border border-slate-800/60 bg-[#0d1321]/30 p-5 flex flex-col justify-between transition-all duration-300 hover:border-indigo-500/30">
-                                    <div>
-                                        <div class="mb-3">
-                                            <span class="px-2.5 py-0.5 text-[10px] font-mono tracking-wider font-semibold uppercase bg-indigo-500/10 text-indigo-400 rounded border border-indigo-500/20">
-                                                {{ item.category_id if lang == 'id' else item.category_en }}
-                                            </span>
-                                        </div>
-                                        <h3 class="font-display text-base font-bold text-white group-hover:text-indigo-400 transition-colors mb-1.5">
-                                            {{ item_title }}
-                                        </h3>
-                                        <p class="theme-text-body text-sm text-slate-300 leading-relaxed mb-4 font-sans">
-                                            {{ item.description_id if lang == 'id' else item.description_en }}
-                                        </p>
-                                    </div>
-                                    {% if item.image_filename and item.image_filename != 'default_placeholder.png' %}
-                                    <button type="button"
-                                            data-lightbox-src="{{ url_for('static', filename='uploads/' ~ item.image_filename) }}"
-                                            data-lightbox-caption="{{ item_title }}"
-                                            aria-label="Perbesar gambar {{ item_title }}"
-                                            class="btn-lightbox theme-thumb-bg mt-2 overflow-hidden rounded-xl border border-slate-800/80 aspect-video w-full bg-[#0b0f19] flex items-center justify-center relative min-h-[160px] cursor-zoom-in">
-                                        <img src="{{ url_for('static', filename='uploads/' ~ item.image_filename) }}"
-                                             alt="{{ item_title }}"
-                                             loading="lazy"
-                                             class="showcase-img w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                                        <div class="img-fallback hidden text-slate-400 font-mono text-xs flex-col items-center gap-1.5">
-                                            <i class="fas fa-image text-xl" aria-hidden="true"></i>
-                                            <span>Image Not Found</span>
-                                        </div>
-                                    </button>
-                                    {% else %}
-                                    <div class="theme-thumb-bg mt-2 overflow-hidden rounded-xl border border-slate-800/80 aspect-video w-full bg-[#0b0f19] flex items-center justify-center relative min-h-[160px]">
-                                        <div class="text-slate-400 font-mono text-xs flex flex-col items-center gap-1.5">
-                                            <i class="fas fa-image text-xl" aria-hidden="true"></i>
-                                            <span>{{ item_title }}</span>
-                                        </div>
-                                    </div>
-                                    {% endif %}
-                                </article>
-                                {% else %}
-                                <p class="text-xs font-mono text-slate-400 py-4">{{ ui.empty_print }}</p>
-                                {% endfor %}
-                            </div>
-                        </section>
-
+                    <div class="flex flex-wrap gap-1.5 mb-5">
+                        {% for tech in project.tech_stack.split(',') if tech.strip() %}
+                        <span class="ds-tag text-[11px] font-mono px-2 py-0.5 rounded-md">{{ tech.strip() }}</span>
+                        {% endfor %}
                     </div>
                 </div>
 
-                <!-- FOOTER -->
-                <footer class="theme-border-divider theme-footer w-full pt-6 mt-12 border-t border-slate-800/80 text-xs font-mono text-slate-400 flex justify-between items-center gap-4">
-                    <div>&copy; 2026 Daniel Setiawan</div>
-                    <div>All rights reserved.</div>
-                </footer>
-
-            </div>
-        </main>
-
-    </div>
-
-    <!-- MODAL LIVE APP PREVIEW (DENGAN SANDBOX IFRAME KETAT) -->
-    <div id="preview-modal" role="dialog" aria-modal="true" aria-labelledby="preview-modal-title" onclick="closePreviewModal()" class="fixed inset-0 bg-black/85 backdrop-blur-md hidden items-center justify-center p-3 sm:p-6 z-50 transition-all">
-        <div onclick="event.stopPropagation()" class="bg-[#0d1321] border border-slate-700/80 rounded-2xl w-full max-w-5xl h-[85vh] flex flex-col overflow-hidden shadow-2xl">
-            <div class="px-4 py-3 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-3">
-                <div class="flex items-center gap-2.5 min-w-0">
-                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shrink-0" aria-hidden="true"></span>
-                    <h3 id="preview-modal-title" class="font-display text-xs sm:text-sm font-bold text-white truncate">Live Preview</h3>
-                </div>
-
-                <div class="hidden sm:flex items-center bg-slate-950 p-1 rounded-lg border border-slate-800 text-[11px] font-mono">
-                    <button type="button" onclick="setPreviewViewport('desktop')" id="btn-vp-desktop" class="px-2.5 py-1 rounded bg-indigo-600 text-white font-bold cursor-pointer transition-all">
-                        <i class="fas fa-desktop mr-1" aria-hidden="true"></i> Desktop
+                <div class="ds-divider flex flex-wrap items-center gap-2 text-xs font-mono pt-3 border-t">
+                    {% if project.live_url and project.live_url != '#' %}
+                    <button type="button" data-preview-title="{{ project.title }}" data-preview-url="{{ project.live_url }}"
+                            class="btn-live-preview ds-btn-primary px-3.5 py-2 min-h-[40px] font-bold rounded-lg inline-flex items-center cursor-pointer">
+                        <i class="fas fa-play text-[10px] mr-1.5" aria-hidden="true"></i>{{ ui.btn_preview }}
                     </button>
-                    <button type="button" onclick="setPreviewViewport('mobile')" id="btn-vp-mobile" class="px-2.5 py-1 rounded text-slate-400 hover:text-white cursor-pointer transition-all">
-                        <i class="fas fa-mobile-alt mr-1" aria-hidden="true"></i> Mobile
-                    </button>
-                </div>
-
-                <div class="flex items-center gap-2 shrink-0">
-                    <a id="preview-external-link" href="#" target="_blank" rel="noopener noreferrer"
-                       class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-[11px] font-mono font-bold transition-colors">
-                        <i class="fas fa-external-link-alt mr-1" aria-hidden="true"></i> New Tab
+                    <a href="{{ project.live_url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ ui.btn_demo }} {{ project.title }}"
+                       class="ds-btn-secondary w-10 h-10 rounded-lg inline-flex items-center justify-center">
+                        <i class="fas fa-external-link-alt text-[11px]" aria-hidden="true"></i>
                     </a>
-                    <button type="button" onclick="closePreviewModal()" aria-label="Tutup pratinjau" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-rose-600 text-slate-300 hover:text-white flex items-center justify-center cursor-pointer transition-colors">
-                        <i class="fas fa-times text-xs" aria-hidden="true"></i>
-                    </button>
+                    {% endif %}
+                    {% if project.slug %}
+                    <a href="/showcase/{{ project.slug }}?lang={{ lang }}"
+                       class="ds-btn-secondary px-3 py-2 min-h-[40px] rounded-lg inline-flex items-center">
+                        <i class="fas fa-book-open text-[10px] mr-1.5" aria-hidden="true"></i>{{ 'Detail' if lang == 'id' else 'Case Study' }}
+                    </a>
+                    {% endif %}
+                    {% if project.github_url %}
+                    <a href="{{ project.github_url }}" target="_blank" rel="noopener noreferrer"
+                       class="ds-btn-secondary px-3 py-2 min-h-[40px] rounded-lg inline-flex items-center ml-auto">
+                        <i class="fab fa-github mr-1.5" aria-hidden="true"></i>Source
+                    </a>
+                    {% endif %}
                 </div>
-            </div>
+            </article>
+            {% else %}
+            <p class="ds-muted text-xs font-mono py-4">{{ ui.empty_web }}</p>
+            {% endfor %}
+        </div>
+    </section>
 
-            <div class="relative flex-1 bg-[#0b0f19] flex items-center justify-center p-0 sm:p-4 overflow-hidden">
-                <div id="preview-loader" class="absolute inset-0 flex flex-col items-center justify-center bg-[#0b0f19] z-10 pointer-events-none transition-opacity duration-300">
-                    <i class="fas fa-circle-notch animate-spin text-2xl text-indigo-500 mb-3" aria-hidden="true"></i>
-                    <p class="text-xs font-mono text-slate-400">{{ ui.loading_preview }}</p>
+    <!-- SECTION 2: CETAK / PRODUKSI -->
+    <section>
+        <div class="ds-divider flex items-center gap-2.5 mb-6 pb-2 border-b">
+            <i class="fas fa-print ds-accent text-xs" aria-hidden="true"></i>
+            <h2 class="font-display text-xs font-extrabold uppercase tracking-widest ds-ink">{{ ui.sec_print }}</h2>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            {% for item in gallery %}
+            {% set item_title = item.title_id if lang == 'id' else item.title_en %}
+            <article class="ds-surface group rounded-2xl p-5 flex flex-col justify-between">
+                <div>
+                    <span class="ds-tag-accent inline-block mb-3 px-2.5 py-0.5 text-[10px] font-mono font-bold uppercase rounded-md">
+                        {{ item.category_id if lang == 'id' else item.category_en }}
+                    </span>
+                    <h3 class="font-display text-base font-bold ds-ink mb-1.5">{{ item_title }}</h3>
+                    <p class="ds-ink-2 text-sm leading-relaxed mb-4">{{ item.description_id if lang == 'id' else item.description_en }}</p>
                 </div>
+                {% if item.image_filename and item.image_filename != 'default_placeholder.png' %}
+                <button type="button"
+                        data-lightbox-src="{{ url_for('static', filename='uploads/' ~ item.image_filename) }}"
+                        data-lightbox-caption="{{ item_title }}"
+                        aria-label="Perbesar gambar {{ item_title }}"
+                        class="btn-lightbox ds-surface-2 mt-2 overflow-hidden rounded-xl aspect-video w-full flex items-center justify-center min-h-[160px] cursor-zoom-in">
+                    <img src="{{ url_for('static', filename='uploads/' ~ item.image_filename) }}" alt="{{ item_title }}" loading="lazy"
+                         class="showcase-img ds-photo-zoom w-full h-full object-cover">
+                    <div class="img-fallback hidden ds-muted font-mono text-xs flex-col items-center gap-1.5">
+                        <i class="fas fa-image text-xl" aria-hidden="true"></i><span>Image Not Found</span>
+                    </div>
+                </button>
+                {% else %}
+                <div class="ds-surface-2 mt-2 rounded-xl aspect-video w-full flex items-center justify-center min-h-[160px] ds-muted font-mono text-xs">
+                    <i class="fas fa-image text-xl mr-2" aria-hidden="true"></i><span>{{ item_title }}</span>
+                </div>
+                {% endif %}
+            </article>
+            {% else %}
+            <p class="ds-muted text-xs font-mono py-4">{{ ui.empty_print }}</p>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+{% endblock %}
 
-                <iframe id="preview-iframe"
-                        title="Live Application Preview"
-                        src=""
-                        sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
-                        allow="autoplay; fullscreen"
-                        referrerpolicy="strict-origin-when-cross-origin"
-                        onload="document.getElementById('preview-loader').classList.add('opacity-0')"
-                        class="w-full h-full bg-[#0b0f19] rounded-none sm:rounded-xl border border-slate-800 transition-all duration-300 relative z-20"
-                        loading="lazy">
-                </iframe>
+{% block modals %}
+<!-- MODAL LIVE PREVIEW (SANDBOXED) -->
+<div id="preview-modal" role="dialog" aria-modal="true" aria-labelledby="preview-modal-title" onclick="closePreviewModal()" class="fixed inset-0 bg-black/80 hidden items-center justify-center p-3 sm:p-6 z-50">
+    <div onclick="event.stopPropagation()" class="bg-[#111315] border border-[#2a3038] rounded-2xl w-full max-w-5xl h-[85vh] flex flex-col overflow-hidden shadow-2xl text-white">
+        <div class="px-4 py-3 bg-[#181b1f] border-b border-[#2a3038] flex items-center justify-between gap-3">
+            <h3 id="preview-modal-title" class="font-display text-sm font-bold text-white truncate">Live Preview</h3>
+            <div class="hidden sm:flex items-center bg-[#111315] p-1 rounded-lg border border-[#2a3038] text-xs font-mono">
+                <button type="button" onclick="setPreviewViewport('desktop')" id="btn-vp-desktop" class="px-2.5 py-1 rounded bg-[#0d9488] text-white font-bold cursor-pointer">Desktop</button>
+                <button type="button" onclick="setPreviewViewport('mobile')" id="btn-vp-mobile" class="px-2.5 py-1 rounded text-slate-400 hover:text-white cursor-pointer">Mobile</button>
             </div>
-
-            <div class="px-4 py-2 bg-slate-950/90 border-t border-slate-800/80 flex items-center justify-between text-[11px] font-mono text-slate-400">
-                <span><i class="fas fa-shield-alt text-indigo-400 mr-1.5" aria-hidden="true"></i> Sandbox Preview Mode</span>
-                <a id="preview-fallback-link" href="#" target="_blank" rel="noopener noreferrer" class="text-indigo-400 hover:underline">
-                    {{ ui.fallback_preview }}
-                </a>
+            <div class="flex items-center gap-2 shrink-0">
+                <a id="preview-external-link" href="#" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 bg-[#0d9488] hover:bg-[#14b8a6] text-white rounded-lg text-xs font-mono font-bold">New Tab</a>
+                <button type="button" onclick="closePreviewModal()" aria-label="Tutup pratinjau" class="w-9 h-9 rounded-lg bg-[#20242a] hover:bg-rose-600 text-slate-200 flex items-center justify-center cursor-pointer">
+                    <i class="fas fa-times text-xs" aria-hidden="true"></i>
+                </button>
             </div>
         </div>
-    </div>
-
-    <!-- MODAL LIGHTBOX GAMBAR -->
-    <div id="lightbox-modal" role="dialog" aria-modal="true" aria-labelledby="lightbox-caption" onclick="closeLightbox()" class="fixed inset-0 bg-black/90 backdrop-blur-sm hidden items-center justify-center p-4 z-50 cursor-zoom-out">
-        <div class="max-w-3xl w-full text-center relative" onclick="event.stopPropagation()">
-            <button type="button" onclick="closeLightbox()" aria-label="Tutup lightbox" class="absolute -top-10 right-0 w-8 h-8 rounded-lg bg-slate-800 hover:bg-rose-600 text-white flex items-center justify-center cursor-pointer">
-                <i class="fas fa-times text-xs" aria-hidden="true"></i>
-            </button>
-            <img id="lightbox-img" src="" alt="" class="max-h-[80vh] mx-auto rounded-xl border border-slate-700 shadow-2xl">
-            <p id="lightbox-caption" class="text-xs font-mono text-slate-300 mt-3"></p>
+        <div class="relative flex-1 bg-[#111315] flex items-center justify-center p-0 sm:p-4 overflow-hidden">
+            <div id="preview-loader" class="absolute inset-0 flex flex-col items-center justify-center bg-[#111315] z-10 pointer-events-none transition-opacity duration-300">
+                <i class="fas fa-circle-notch animate-spin text-2xl text-teal-400 mb-3" aria-hidden="true"></i>
+                <p class="text-xs font-mono text-slate-400">{{ ui.loading_preview }}</p>
+            </div>
+            <iframe id="preview-iframe" title="Live Application Preview" src=""
+                    sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
+                    allow="autoplay; fullscreen" referrerpolicy="strict-origin-when-cross-origin"
+                    onload="document.getElementById('preview-loader').classList.add('opacity-0')"
+                    class="w-full h-full bg-[#111315] rounded-none sm:rounded-xl border border-[#2a3038] transition-all duration-300 relative z-20" loading="lazy"></iframe>
+        </div>
+        <div class="px-4 py-2 bg-[#181b1f] border-t border-[#2a3038] flex items-center justify-between text-xs font-mono text-slate-400">
+            <span><i class="fas fa-shield-alt text-teal-400 mr-1.5" aria-hidden="true"></i>Sandbox Preview</span>
+            <a id="preview-fallback-link" href="#" target="_blank" rel="noopener noreferrer" class="text-teal-400 hover:underline">{{ ui.fallback_preview }}</a>
         </div>
     </div>
+</div>
 
-    <!-- BACK TO TOP BUTTON -->
-    <button id="back-to-top" type="button" onclick="scrollToTop()" aria-label="Kembali ke atas"
-            class="fixed bottom-6 right-6 w-10 h-10 bg-indigo-600 hover:bg-indigo-500 text-white rounded-full flex items-center justify-center shadow-lg cursor-pointer transition-all duration-300 opacity-0 translate-y-10 pointer-events-none z-40 group">
-        <i class="fas fa-arrow-up text-xs group-hover:-translate-y-0.5 transition-transform" aria-hidden="true"></i>
-    </button>
+<!-- MODAL LIGHTBOX -->
+<div id="lightbox-modal" role="dialog" aria-modal="true" aria-labelledby="lightbox-caption" onclick="closeLightbox()" class="fixed inset-0 bg-black/90 hidden items-center justify-center p-4 z-50 cursor-zoom-out">
+    <div class="max-w-3xl w-full text-center relative" onclick="event.stopPropagation()">
+        <button type="button" onclick="closeLightbox()" aria-label="Tutup lightbox" class="absolute -top-11 right-0 w-9 h-9 rounded-lg bg-[#20242a] hover:bg-rose-600 text-white flex items-center justify-center cursor-pointer">
+            <i class="fas fa-times text-xs" aria-hidden="true"></i>
+        </button>
+        <img id="lightbox-img" src="" alt="" class="max-h-[80vh] mx-auto rounded-xl border border-[#2a3038]">
+        <p id="lightbox-caption" class="text-xs font-mono text-slate-300 mt-3"></p>
+    </div>
+</div>
+{% endblock %}
 
-    <script src="{{ url_for('static', filename='js/theme.js') }}" defer></script>
-    <script>
-        // Fallback gambar aman tanpa innerHTML
-        document.querySelectorAll('.showcase-img').forEach(img => {
-            img.addEventListener('error', () => {
-                img.classList.add('hidden');
-                const fallback = img.nextElementSibling;
-                if (fallback && fallback.classList.contains('img-fallback')) {
-                    fallback.classList.remove('hidden');
-                    fallback.classList.add('flex');
-                }
-            });
+{% block extra_scripts %}
+<script>
+document.querySelectorAll('.showcase-img').forEach(img => {
+    img.addEventListener('error', () => {
+        img.classList.add('hidden');
+        const fb = img.nextElementSibling;
+        if (fb && fb.classList.contains('img-fallback')) { fb.classList.remove('hidden'); fb.classList.add('flex'); }
+    });
+});
+document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        const cat = btn.getAttribute('data-filter');
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active', 'font-bold'));
+        btn.classList.add('active', 'font-bold');
+        document.querySelectorAll('.project-card').forEach(card => {
+            card.classList.toggle('hidden', cat !== 'all' && card.getAttribute('data-category') !== cat);
         });
-
-        // Filter Proyek Web via data-* attribute (anti XSS)
-        document.querySelectorAll('.filter-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                const category = btn.getAttribute('data-filter');
-                document.querySelectorAll('.filter-btn').forEach(other => {
-                    other.className = 'filter-btn px-3 py-1.5 rounded-lg bg-slate-800/70 text-slate-300 hover:text-white border border-slate-700/50 transition-all cursor-pointer';
-                });
-                btn.className = 'filter-btn active px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-bold transition-all cursor-pointer';
-
-                document.querySelectorAll('.project-card').forEach(card => {
-                    if (category === 'all' || card.getAttribute('data-category') === category) {
-                        card.classList.remove('hidden');
-                    } else {
-                        card.classList.add('hidden');
-                    }
-                });
-            });
-        });
-
-        function normalizeSafeHttpUrl(rawUrl) {
-            if (!rawUrl) return null;
-            let candidate = rawUrl.trim();
-            if (candidate.startsWith('http://')) {
-                candidate = candidate.replace('http://', 'https://');
-            } else if (!candidate.startsWith('https://')) {
-                if (candidate.includes(':')) return null;
-                candidate = 'https://' + candidate;
-            }
-            try {
-                const parsed = new URL(candidate);
-                if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return null;
-                return parsed.href;
-            } catch (e) {
-                return null;
-            }
-        }
-
-        function openPreviewModal(title, url) {
-            const safeUrl = normalizeSafeHttpUrl(url);
-            if (!safeUrl) return;
-
-            document.getElementById('preview-modal-title').textContent = title;
-            document.getElementById('preview-external-link').href = safeUrl;
-            document.getElementById('preview-fallback-link').href = safeUrl;
-
-            const loader = document.getElementById('preview-loader');
-            loader.classList.remove('opacity-0');
-
-            document.getElementById('preview-iframe').src = safeUrl;
-            setPreviewViewport('desktop');
-
-            const modal = document.getElementById('preview-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        document.querySelectorAll('.btn-live-preview').forEach(btn => {
-            btn.addEventListener('click', () => {
-                openPreviewModal(
-                    btn.getAttribute('data-preview-title') || 'Live Preview',
-                    btn.getAttribute('data-preview-url') || ''
-                );
-            });
-        });
-
-        function closePreviewModal() {
-            const modal = document.getElementById('preview-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-            document.getElementById('preview-iframe').src = '';
-        }
-
-        function setPreviewViewport(mode) {
-            const iframe = document.getElementById('preview-iframe');
-            const btnDesktop = document.getElementById('btn-vp-desktop');
-            const btnMobile = document.getElementById('btn-vp-mobile');
-
-            if (mode === 'mobile') {
-                iframe.style.maxWidth = '390px';
-                btnMobile.className = 'px-2.5 py-1 rounded bg-indigo-600 text-white font-bold cursor-pointer transition-all';
-                btnDesktop.className = 'px-2.5 py-1 rounded text-slate-400 hover:text-white cursor-pointer transition-all';
-            } else {
-                iframe.style.maxWidth = '100%';
-                btnDesktop.className = 'px-2.5 py-1 rounded bg-indigo-600 text-white font-bold cursor-pointer transition-all';
-                btnMobile.className = 'px-2.5 py-1 rounded text-slate-400 hover:text-white cursor-pointer transition-all';
-            }
-        }
-
-        function openLightbox(src, caption) {
-            const img = document.getElementById('lightbox-img');
-            img.src = src;
-            img.alt = caption;
-            document.getElementById('lightbox-caption').textContent = caption;
-            const modal = document.getElementById('lightbox-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        document.querySelectorAll('.btn-lightbox').forEach(btn => {
-            btn.addEventListener('click', () => {
-                openLightbox(
-                    btn.getAttribute('data-lightbox-src') || '',
-                    btn.getAttribute('data-lightbox-caption') || ''
-                );
-            });
-        });
-
-        function closeLightbox() {
-            const modal = document.getElementById('lightbox-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        document.addEventListener('keydown', e => {
-            if (e.key === 'Escape') {
-                closePreviewModal();
-                closeLightbox();
-            }
-        });
-    </script>
-</body>
-</html>
+    });
+});
+function normalizeSafeHttpUrl(rawUrl) {
+    if (!rawUrl) return null;
+    let c = rawUrl.trim();
+    if (c.startsWith('http://')) c = c.replace('http://', 'https://');
+    else if (!c.startsWith('https://')) { if (c.includes(':')) return null; c = 'https://' + c; }
+    try { const u = new URL(c); return (u.protocol === 'https:' || u.protocol === 'http:') ? u.href : null; } catch { return null; }
+}
+function openPreviewModal(title, url) {
+    const safeUrl = normalizeSafeHttpUrl(url);
+    if (!safeUrl) return;
+    document.getElementById('preview-modal-title').textContent = title;
+    document.getElementById('preview-external-link').href = safeUrl;
+    document.getElementById('preview-fallback-link').href = safeUrl;
+    document.getElementById('preview-loader').classList.remove('opacity-0');
+    document.getElementById('preview-iframe').src = safeUrl;
+    setPreviewViewport('desktop');
+    const m = document.getElementById('preview-modal'); m.classList.remove('hidden'); m.classList.add('flex');
+}
+document.querySelectorAll('.btn-live-preview').forEach(b => b.addEventListener('click', () => openPreviewModal(b.getAttribute('data-preview-title') || 'Live Preview', b.getAttribute('data-preview-url') || '')));
+function closePreviewModal() { const m = document.getElementById('preview-modal'); m.classList.add('hidden'); m.classList.remove('flex'); document.getElementById('preview-iframe').src = ''; }
+function setPreviewViewport(mode) {
+    const iframe = document.getElementById('preview-iframe');
+    const d = document.getElementById('btn-vp-desktop'), mb = document.getElementById('btn-vp-mobile');
+    iframe.style.maxWidth = mode === 'mobile' ? '390px' : '100%';
+    d.className = mode === 'desktop' ? 'px-2.5 py-1 rounded bg-[#0d9488] text-white font-bold cursor-pointer' : 'px-2.5 py-1 rounded text-slate-400 hover:text-white cursor-pointer';
+    mb.className = mode === 'mobile' ? 'px-2.5 py-1 rounded bg-[#0d9488] text-white font-bold cursor-pointer' : 'px-2.5 py-1 rounded text-slate-400 hover:text-white cursor-pointer';
+}
+function openLightbox(src, caption) {
+    const img = document.getElementById('lightbox-img'); img.src = src; img.alt = caption;
+    document.getElementById('lightbox-caption').textContent = caption;
+    const m = document.getElementById('lightbox-modal'); m.classList.remove('hidden'); m.classList.add('flex');
+}
+document.querySelectorAll('.btn-lightbox').forEach(b => b.addEventListener('click', () => openLightbox(b.getAttribute('data-lightbox-src') || '', b.getAttribute('data-lightbox-caption') || '')));
+function closeLightbox() { const m = document.getElementById('lightbox-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closePreviewModal(); closeLightbox(); } });
+</script>
+{% endblock %}
