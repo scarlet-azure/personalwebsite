@@ -16,23 +16,23 @@
 <article data-enter class="space-y-8">
     <header>
         <div class="flex flex-wrap items-center gap-2 mb-3">
-            <span class="ds-tag-accent px-2.5 py-0.5 text-[11px] font-mono font-bold uppercase rounded-md">{{ project.category or 'Web App' }}</span>
+            <span class="ds-tag-accent px-3 py-0.5 text-[11px] font-mono font-semibold uppercase">{{ project.category or 'Web App' }}</span>
             {% if project.is_featured %}
-            <span class="px-2.5 py-0.5 text-[11px] font-mono font-bold uppercase bg-[var(--accent)] text-white rounded-md">{{ ui.featured }}</span>
+            <span class="px-3 py-0.5 text-[11px] font-mono font-semibold uppercase rounded-full bg-[var(--accent)] text-[var(--accent-on)]">{{ ui.featured }}</span>
             {% endif %}
         </div>
-        <h1 class="font-display text-2xl md:text-3xl font-extrabold ds-ink tracking-tight mb-4">{{ project.title }}</h1>
+        <h1 class="ds-display text-3xl md:text-4xl ds-ink mb-5">{{ project.title }}</h1>
 
-        <div class="flex flex-wrap items-center gap-3 text-xs font-mono">
+        <div class="flex flex-wrap items-center gap-3 text-xs">
             {% if project.live_url and project.live_url != '#' %}
             <a href="{{ project.live_url }}" target="_blank" rel="noopener noreferrer"
-               class="ds-btn-primary px-4 py-2.5 min-h-[44px] font-bold rounded-xl inline-flex items-center gap-2">
+               class="ds-btn-primary px-5 py-2.5 min-h-[44px] font-medium inline-flex items-center gap-2">
                 <i class="fas fa-external-link-alt text-[11px]" aria-hidden="true"></i><span>{{ ui.btn_live }}</span>
             </a>
             {% endif %}
             {% if project.github_url %}
             <a href="{{ project.github_url }}" target="_blank" rel="noopener noreferrer"
-               class="ds-btn-secondary px-4 py-2.5 min-h-[44px] rounded-xl inline-flex items-center gap-2">
+               class="ds-btn-secondary px-5 py-2.5 min-h-[44px] font-medium inline-flex items-center gap-2">
                 <i class="fab fa-github" aria-hidden="true"></i><span>{{ ui.btn_source }}</span>
             </a>
             {% endif %}
@@ -40,7 +40,7 @@
     </header>
 
     {% if project.image_filename and project.image_filename != 'default_placeholder.png' %}
-    <div class="ds-surface-2 overflow-hidden rounded-2xl aspect-video">
+    <div class="ds-demo-stage overflow-hidden rounded-3xl aspect-video">
         <img src="{{ url_for('static', filename='uploads/' ~ project.image_filename) }}" alt="{{ project.title }}" class="w-full h-full object-cover">
     </div>
     {% endif %}
@@ -73,9 +73,9 @@
         </div>
     </section>
 
-    <div class="ds-callout rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <p class="text-sm font-medium">{{ ui.discuss_cta }}</p>
-        <a href="/contact?lang={{ lang }}" class="ds-btn-primary px-4 py-2.5 min-h-[44px] text-xs font-mono font-bold rounded-xl shrink-0 inline-flex items-center justify-center">
+    <div class="ds-block-lime p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <p class="text-base font-medium ds-block-title">{{ ui.discuss_cta }}</p>
+        <a href="/contact?lang={{ lang }}" class="px-5 py-2.5 min-h-[44px] bg-black hover:bg-neutral-800 text-white text-xs font-medium rounded-full shrink-0 inline-flex items-center justify-center transition-colors">
             {{ 'Hubungi Saya' if lang == 'id' else 'Contact Me' }}
         </a>
     </div>

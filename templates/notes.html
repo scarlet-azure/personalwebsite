@@ -8,16 +8,16 @@
 
 {% block content %}
 <header data-enter class="mb-8">
-    <p class="ds-accent font-mono text-xs uppercase tracking-widest font-bold mb-2">{{ ui.badge_top }}</p>
-    <h1 class="font-display text-2xl md:text-3xl font-extrabold ds-ink tracking-tight mb-2">{{ ui.title }}</h1>
-    <p class="ds-ink-2 text-sm leading-relaxed">{{ ui.subtitle }}</p>
+    <p class="ds-eyebrow ds-muted mb-2">{{ ui.badge_top }}</p>
+    <h1 class="ds-display text-3xl md:text-4xl ds-ink mb-3">{{ ui.title }}</h1>
+    <p class="ds-ink-2 text-base font-light leading-relaxed">{{ ui.subtitle }}</p>
 </header>
 
 {% if categories %}
 <div class="flex flex-wrap items-center gap-2 mb-6 font-mono text-xs" role="group" aria-label="Filter topik artikel">
-    <button type="button" data-note-filter="all" class="filter-btn active px-3.5 py-2 min-h-[40px] rounded-lg font-bold cursor-pointer">{{ ui.tab_all }}</button>
+    <button type="button" data-note-filter="all" class="filter-btn active px-4 py-2 min-h-[40px] font-semibold cursor-pointer">{{ ui.tab_all }}</button>
     {% for cat in categories %}
-    <button type="button" data-note-filter="{{ cat }}" class="filter-btn px-3.5 py-2 min-h-[40px] rounded-lg cursor-pointer">{{ cat }}</button>
+    <button type="button" data-note-filter="{{ cat }}" class="filter-btn px-4 py-2 min-h-[40px] cursor-pointer">{{ cat }}</button>
     {% endfor %}
 </div>
 {% endif %}

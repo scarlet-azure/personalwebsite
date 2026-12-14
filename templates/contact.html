@@ -12,8 +12,9 @@
 
 {% block content %}
 <header data-enter class="mb-8">
-    <h1 class="font-display text-2xl md:text-3xl font-extrabold tracking-tight ds-ink mb-2">{{ ui.title }}</h1>
-    <p class="ds-ink-2 text-sm leading-relaxed">{{ ui.subtitle }}</p>
+    <p class="ds-eyebrow ds-muted mb-2">CONTACT</p>
+    <h1 class="ds-display text-3xl md:text-4xl ds-ink mb-3">{{ ui.title }}</h1>
+    <p class="ds-ink-2 text-base font-light leading-relaxed">{{ ui.subtitle }}</p>
 </header>
 
 {% if booking_url %}
@@ -35,7 +36,8 @@
 </div>
 {% endif %}
 
-<div class="ds-surface rounded-2xl p-5 md:p-6">
+<div class="ds-block-lime p-6 sm:p-8">
+    <div class="ds-surface rounded-2xl p-5 md:p-7">
     <form id="contact-form" onsubmit="submitForm(event)" class="space-y-5 w-full font-sans text-sm">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
@@ -91,11 +93,12 @@
         <div id="form-status" role="status" aria-live="polite" class="hidden text-xs font-mono p-3 rounded-xl"></div>
 
         <button type="submit" id="submit-btn"
-                class="ds-btn-primary w-full sm:w-auto px-6 py-3 min-h-[44px] rounded-xl flex items-center justify-center gap-2 cursor-pointer font-display font-bold">
+                class="ds-btn-primary w-full sm:w-auto px-6 py-3 min-h-[44px] flex items-center justify-center gap-2 cursor-pointer font-medium">
             <span>{{ ui.btn_send }}</span>
             <i class="fas fa-paper-plane text-xs" aria-hidden="true"></i>
         </button>
     </form>
+    </div>
 </div>
 {% endblock %}
 

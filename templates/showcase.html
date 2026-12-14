@@ -4,30 +4,31 @@
 
 {% block title %}{{ ui.meta_title }}{% endblock %}
 {% block meta_desc %}{{ ui.meta_desc }}{% endblock %}
-{% block container_width %}max-w-4xl{% endblock %}
+{% block container_width %}max-w-5xl{% endblock %}
 {% block back_label %}{{ ui.back }}{% endblock %}
 
 {% block content %}
-<header data-enter class="mb-10">
-    <p class="ds-accent font-mono text-xs uppercase tracking-widest font-bold mb-2">{{ ui.badge_top }}</p>
-    <h1 class="font-display text-2xl md:text-3xl font-extrabold ds-ink tracking-tight mb-2">{{ ui.title }}</h1>
-    <p class="ds-ink-2 text-sm max-w-2xl leading-relaxed">{{ ui.subtitle }}</p>
+<!-- EDITORIAL MONOCHROME HERO (DESIGN.md) -->
+<header data-enter class="mb-12">
+    <p class="ds-eyebrow ds-muted mb-3">{{ ui.badge_top }}</p>
+    <h1 class="ds-display text-4xl sm:text-5xl ds-ink mb-4">{{ ui.title }}</h1>
+    <p class="ds-ink-2 text-base sm:text-lg font-light max-w-2xl leading-relaxed">{{ ui.subtitle }}</p>
 </header>
 
-<div class="w-full flex flex-col gap-14">
-    <!-- SECTION 1: WEB & AI ENGINEERING -->
-    <section>
-        <div class="ds-divider flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-3 border-b">
-            <div class="flex items-center gap-2.5">
-                <i class="fas fa-microchip ds-accent text-sm" aria-hidden="true"></i>
-                <h2 class="font-display text-xs font-extrabold uppercase tracking-widest ds-ink">{{ ui.sec_web }}</h2>
+<div class="w-full flex flex-col gap-16">
+    <!-- SECTION 1: WEB & AI ENGINEERING (Cream Editorial Block + Neutral Demo Stages) -->
+    <section class="ds-block-cream p-6 sm:p-10">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+            <div>
+                <p class="ds-eyebrow ds-block-sub mb-1.5">01 / INTERACTIVE &amp; AI</p>
+                <h2 class="text-2xl sm:text-3xl font-medium tracking-tight ds-block-title">{{ ui.sec_web }}</h2>
             </div>
 
             {% if categories %}
-            <div class="flex flex-wrap items-center gap-1.5 font-mono text-xs" role="group" aria-label="Filter kategori proyek">
-                <button type="button" data-filter="all" class="filter-btn active px-3.5 py-2 min-h-[40px] rounded-lg font-bold cursor-pointer">{{ ui.tab_all }}</button>
+            <div class="flex flex-wrap items-center gap-2 font-mono text-xs" role="group" aria-label="Filter kategori proyek">
+                <button type="button" data-filter="all" class="filter-btn active px-4 py-2 min-h-[40px] font-semibold cursor-pointer">{{ ui.tab_all }}</button>
                 {% for cat in categories %}
-                <button type="button" data-filter="{{ cat }}" class="filter-btn px-3.5 py-2 min-h-[40px] rounded-lg cursor-pointer">{{ cat }}</button>
+                <button type="button" data-filter="{{ cat }}" class="filter-btn px-4 py-2 min-h-[40px] cursor-pointer">{{ cat }}</button>
                 {% endfor %}
             </div>
             {% endif %}
@@ -36,108 +37,109 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="web-projects-grid">
             {% for project in projects %}
             <article data-category="{{ project.category or 'Web App' }}"
-                     class="project-card ds-card-link group rounded-2xl p-5 flex flex-col justify-between">
+                     class="project-card ds-card-link group rounded-3xl p-5 sm:p-6 flex flex-col justify-between">
                 <div>
-                    <div class="ds-surface-2 overflow-hidden rounded-xl aspect-video mb-4 flex items-center justify-center relative min-h-[175px]">
+                    <!-- NEUTRAL MONOCHROME DEMO STAGE (Three.js / Canvas color-neutral frame) -->
+                    <div class="ds-demo-stage overflow-hidden rounded-2xl aspect-video mb-5 flex items-center justify-center relative min-h-[180px]">
                         {% if project.image_filename and project.image_filename != 'default_placeholder.png' %}
                         <img src="{{ url_for('static', filename='uploads/' ~ project.image_filename) }}"
                              alt="{{ project.title }}" loading="lazy"
                              class="showcase-img ds-photo-zoom w-full h-full object-cover">
                         <div class="img-fallback hidden ds-muted font-mono text-xs flex-col items-center justify-center gap-2 px-4 text-center">
-                            <i class="fas fa-terminal text-2xl ds-accent" aria-hidden="true"></i>
+                            <i class="fas fa-cube text-2xl ds-ink" aria-hidden="true"></i>
                             <span>{{ project.title }}</span>
                         </div>
                         {% else %}
-                        <div class="ds-muted font-mono text-xs flex flex-col items-center justify-center gap-2 px-4 text-center">
-                            <i class="fas fa-terminal text-2xl ds-accent" aria-hidden="true"></i>
+                        <div class="ds-muted font-mono text-xs flex-col flex items-center justify-center gap-2 px-4 text-center">
+                            <i class="fas fa-cube text-2xl ds-ink" aria-hidden="true"></i>
                             <span>{{ project.title }}</span>
                         </div>
                         {% endif %}
 
-                        <div class="absolute top-2.5 left-2.5 right-2.5 flex justify-between items-center pointer-events-none">
-                            <span class="ds-tag-accent px-2.5 py-0.5 text-[10px] font-mono font-bold uppercase rounded-md bg-[var(--bg)]/90">
+                        <div class="absolute top-3 left-3 right-3 flex justify-between items-center pointer-events-none">
+                            <span class="px-3 py-1 text-[10px] font-mono font-semibold uppercase tracking-wider rounded-full bg-white/95 text-black border border-black/10">
                                 {{ project.category or 'Web App' }}
                             </span>
                             {% if project.is_featured %}
-                            <span class="px-2.5 py-0.5 text-[10px] font-mono font-bold uppercase bg-[var(--accent)] text-white rounded-md">
+                            <span class="px-3 py-1 text-[10px] font-mono font-semibold uppercase tracking-wider rounded-full bg-black text-white">
                                 {{ ui.featured }}
                             </span>
                             {% endif %}
                         </div>
                     </div>
 
-                    <h3 class="font-display text-base font-bold ds-ink group-hover:text-[var(--accent-ink)] transition-colors mb-2">
+                    <h3 class="text-xl font-bold ds-ink tracking-tight mb-2">
                         {% if project.slug %}
-                        <a href="/showcase/{{ project.slug }}?lang={{ lang }}" class="hover:underline">{{ project.title }}</a>
+                        <a href="/showcase/{{ project.slug }}?lang={{ lang }}" class="hover:underline underline-offset-4">{{ project.title }}</a>
                         {% else %}{{ project.title }}{% endif %}
                     </h3>
 
-                    <p class="ds-ink-2 text-sm leading-relaxed mb-4">
+                    <p class="ds-ink-2 text-sm font-light leading-relaxed mb-4">
                         {{ project.challenge_id if lang == 'id' else project.challenge_en }}
                     </p>
 
-                    <div class="flex flex-wrap gap-1.5 mb-5">
+                    <div class="flex flex-wrap gap-1.5 mb-6">
                         {% for tech in project.tech_stack.split(',') if tech.strip() %}
-                        <span class="ds-tag text-[11px] font-mono px-2 py-0.5 rounded-md">{{ tech.strip() }}</span>
+                        <span class="ds-tag text-[11px] font-mono px-2.5 py-0.5">{{ tech.strip() }}</span>
                         {% endfor %}
                     </div>
                 </div>
 
-                <div class="ds-divider flex flex-wrap items-center gap-2 text-xs font-mono pt-3 border-t">
+                <div class="ds-divider flex flex-wrap items-center gap-2 text-xs pt-4 border-t">
                     {% if project.live_url and project.live_url != '#' %}
                     <button type="button" data-preview-title="{{ project.title }}" data-preview-url="{{ project.live_url }}"
-                            class="btn-live-preview ds-btn-primary px-3.5 py-2 min-h-[40px] font-bold rounded-lg inline-flex items-center cursor-pointer">
-                        <i class="fas fa-play text-[10px] mr-1.5" aria-hidden="true"></i>{{ ui.btn_preview }}
+                            class="btn-live-preview ds-btn-primary px-4 py-2 min-h-[40px] font-medium inline-flex items-center cursor-pointer">
+                        <i class="fas fa-play text-[10px] mr-2" aria-hidden="true"></i>{{ ui.btn_preview }}
                     </button>
                     <a href="{{ project.live_url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ ui.btn_demo }} {{ project.title }}"
-                       class="ds-btn-secondary w-10 h-10 rounded-lg inline-flex items-center justify-center">
+                       class="ds-icon-btn inline-flex items-center justify-center">
                         <i class="fas fa-external-link-alt text-[11px]" aria-hidden="true"></i>
                     </a>
                     {% endif %}
                     {% if project.slug %}
                     <a href="/showcase/{{ project.slug }}?lang={{ lang }}"
-                       class="ds-btn-secondary px-3 py-2 min-h-[40px] rounded-lg inline-flex items-center">
-                        <i class="fas fa-book-open text-[10px] mr-1.5" aria-hidden="true"></i>{{ 'Detail' if lang == 'id' else 'Case Study' }}
+                       class="ds-btn-secondary px-4 py-2 min-h-[40px] font-medium inline-flex items-center">
+                        {{ 'Detail' if lang == 'id' else 'Case Study' }}
                     </a>
                     {% endif %}
                     {% if project.github_url %}
                     <a href="{{ project.github_url }}" target="_blank" rel="noopener noreferrer"
-                       class="ds-btn-secondary px-3 py-2 min-h-[40px] rounded-lg inline-flex items-center ml-auto">
+                       class="ds-btn-secondary px-4 py-2 min-h-[40px] font-medium inline-flex items-center ml-auto">
                         <i class="fab fa-github mr-1.5" aria-hidden="true"></i>Source
                     </a>
                     {% endif %}
                 </div>
             </article>
             {% else %}
-            <p class="ds-muted text-xs font-mono py-4">{{ ui.empty_web }}</p>
+            <p class="ds-block-sub text-xs font-mono py-4">{{ ui.empty_web }}</p>
             {% endfor %}
         </div>
     </section>
 
-    <!-- SECTION 2: CETAK / PRODUKSI -->
-    <section>
-        <div class="ds-divider flex items-center gap-2.5 mb-6 pb-2 border-b">
-            <i class="fas fa-print ds-accent text-xs" aria-hidden="true"></i>
-            <h2 class="font-display text-xs font-extrabold uppercase tracking-widest ds-ink">{{ ui.sec_print }}</h2>
+    <!-- SECTION 2: CETAK / PRODUKSI (Mint Editorial Block) -->
+    <section class="ds-block-mint p-6 sm:p-10">
+        <div class="mb-8">
+            <p class="ds-eyebrow ds-block-sub mb-1.5">02 / PRINT &amp; PRODUCTION</p>
+            <h2 class="text-2xl sm:text-3xl font-medium tracking-tight ds-block-title">{{ ui.sec_print }}</h2>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
             {% for item in gallery %}
             {% set item_title = item.title_id if lang == 'id' else item.title_en %}
-            <article class="ds-surface group rounded-2xl p-5 flex flex-col justify-between">
+            <article class="ds-surface group rounded-3xl p-5 sm:p-6 flex flex-col justify-between">
                 <div>
-                    <span class="ds-tag-accent inline-block mb-3 px-2.5 py-0.5 text-[10px] font-mono font-bold uppercase rounded-md">
+                    <span class="ds-tag-accent inline-block mb-3 px-3 py-0.5 text-[10px] font-mono font-semibold uppercase tracking-wider">
                         {{ item.category_id if lang == 'id' else item.category_en }}
                     </span>
-                    <h3 class="font-display text-base font-bold ds-ink mb-1.5">{{ item_title }}</h3>
-                    <p class="ds-ink-2 text-sm leading-relaxed mb-4">{{ item.description_id if lang == 'id' else item.description_en }}</p>
+                    <h3 class="text-xl font-bold ds-ink tracking-tight mb-2">{{ item_title }}</h3>
+                    <p class="ds-ink-2 text-sm font-light leading-relaxed mb-4">{{ item.description_id if lang == 'id' else item.description_en }}</p>
                 </div>
                 {% if item.image_filename and item.image_filename != 'default_placeholder.png' %}
                 <button type="button"
                         data-lightbox-src="{{ url_for('static', filename='uploads/' ~ item.image_filename) }}"
                         data-lightbox-caption="{{ item_title }}"
                         aria-label="Perbesar gambar {{ item_title }}"
-                        class="btn-lightbox ds-surface-2 mt-2 overflow-hidden rounded-xl aspect-video w-full flex items-center justify-center min-h-[160px] cursor-zoom-in">
+                        class="btn-lightbox ds-demo-stage mt-2 overflow-hidden rounded-2xl aspect-video w-full flex items-center justify-center min-h-[165px] cursor-zoom-in">
                     <img src="{{ url_for('static', filename='uploads/' ~ item.image_filename) }}" alt="{{ item_title }}" loading="lazy"
                          class="showcase-img ds-photo-zoom w-full h-full object-cover">
                     <div class="img-fallback hidden ds-muted font-mono text-xs flex-col items-center gap-1.5">
@@ -145,13 +147,13 @@
                     </div>
                 </button>
                 {% else %}
-                <div class="ds-surface-2 mt-2 rounded-xl aspect-video w-full flex items-center justify-center min-h-[160px] ds-muted font-mono text-xs">
+                <div class="ds-demo-stage mt-2 rounded-2xl aspect-video w-full flex items-center justify-center min-h-[165px] ds-muted font-mono text-xs">
                     <i class="fas fa-image text-xl mr-2" aria-hidden="true"></i><span>{{ item_title }}</span>
                 </div>
                 {% endif %}
             </article>
             {% else %}
-            <p class="ds-muted text-xs font-mono py-4">{{ ui.empty_print }}</p>
+            <p class="ds-block-sub text-xs font-mono py-4">{{ ui.empty_print }}</p>
             {% endfor %}
         </div>
     </section>
@@ -159,48 +161,48 @@
 {% endblock %}
 
 {% block modals %}
-<!-- MODAL LIVE PREVIEW (SANDBOXED) -->
-<div id="preview-modal" role="dialog" aria-modal="true" aria-labelledby="preview-modal-title" onclick="closePreviewModal()" class="fixed inset-0 bg-black/80 hidden items-center justify-center p-3 sm:p-6 z-50">
-    <div onclick="event.stopPropagation()" class="bg-[#111315] border border-[#2a3038] rounded-2xl w-full max-w-5xl h-[85vh] flex flex-col overflow-hidden shadow-2xl text-white">
-        <div class="px-4 py-3 bg-[#181b1f] border-b border-[#2a3038] flex items-center justify-between gap-3">
-            <h3 id="preview-modal-title" class="font-display text-sm font-bold text-white truncate">Live Preview</h3>
-            <div class="hidden sm:flex items-center bg-[#111315] p-1 rounded-lg border border-[#2a3038] text-xs font-mono">
-                <button type="button" onclick="setPreviewViewport('desktop')" id="btn-vp-desktop" class="px-2.5 py-1 rounded bg-[#0d9488] text-white font-bold cursor-pointer">Desktop</button>
-                <button type="button" onclick="setPreviewViewport('mobile')" id="btn-vp-mobile" class="px-2.5 py-1 rounded text-slate-400 hover:text-white cursor-pointer">Mobile</button>
+<!-- MODAL LIVE PREVIEW (STRICTLY NEUTRAL MONOCHROME STUDIO STAGE FOR THREE.JS / CANVAS) -->
+<div id="preview-modal" role="dialog" aria-modal="true" aria-labelledby="preview-modal-title" onclick="closePreviewModal()" class="fixed inset-0 bg-black/75 hidden items-center justify-center p-3 sm:p-6 z-50">
+    <div onclick="event.stopPropagation()" class="bg-[#141416] border border-[#2c2c30] rounded-3xl w-full max-w-5xl h-[85vh] flex flex-col overflow-hidden shadow-2xl text-white">
+        <div class="px-5 py-3.5 bg-[#1c1c1f] border-b border-[#2c2c30] flex items-center justify-between gap-3">
+            <h3 id="preview-modal-title" class="text-sm font-semibold text-white truncate">Live Preview</h3>
+            <div class="hidden sm:flex items-center bg-[#141416] p-1 rounded-full border border-[#2c2c30] text-xs font-mono">
+                <button type="button" onclick="setPreviewViewport('desktop')" id="btn-vp-desktop" class="px-3.5 py-1 rounded-full bg-white text-black font-semibold cursor-pointer">Desktop</button>
+                <button type="button" onclick="setPreviewViewport('mobile')" id="btn-vp-mobile" class="px-3.5 py-1 rounded-full text-neutral-400 hover:text-white cursor-pointer">Mobile</button>
             </div>
             <div class="flex items-center gap-2 shrink-0">
-                <a id="preview-external-link" href="#" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 bg-[#0d9488] hover:bg-[#14b8a6] text-white rounded-lg text-xs font-mono font-bold">New Tab</a>
-                <button type="button" onclick="closePreviewModal()" aria-label="Tutup pratinjau" class="w-9 h-9 rounded-lg bg-[#20242a] hover:bg-rose-600 text-slate-200 flex items-center justify-center cursor-pointer">
+                <a id="preview-external-link" href="#" target="_blank" rel="noopener noreferrer" class="px-4 py-2 bg-white hover:bg-neutral-200 text-black rounded-full text-xs font-medium">New Tab</a>
+                <button type="button" onclick="closePreviewModal()" aria-label="Tutup pratinjau" class="w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer">
                     <i class="fas fa-times text-xs" aria-hidden="true"></i>
                 </button>
             </div>
         </div>
-        <div class="relative flex-1 bg-[#111315] flex items-center justify-center p-0 sm:p-4 overflow-hidden">
-            <div id="preview-loader" class="absolute inset-0 flex flex-col items-center justify-center bg-[#111315] z-10 pointer-events-none transition-opacity duration-300">
-                <i class="fas fa-circle-notch animate-spin text-2xl text-teal-400 mb-3" aria-hidden="true"></i>
-                <p class="text-xs font-mono text-slate-400">{{ ui.loading_preview }}</p>
+        <div class="relative flex-1 bg-[#141416] flex items-center justify-center p-0 sm:p-4 overflow-hidden">
+            <div id="preview-loader" class="absolute inset-0 flex flex-col items-center justify-center bg-[#141416] z-10 pointer-events-none transition-opacity duration-300">
+                <i class="fas fa-circle-notch animate-spin text-2xl text-neutral-300 mb-3" aria-hidden="true"></i>
+                <p class="text-xs font-mono text-neutral-400">{{ ui.loading_preview }}</p>
             </div>
             <iframe id="preview-iframe" title="Live Application Preview" src=""
                     sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
                     allow="autoplay; fullscreen" referrerpolicy="strict-origin-when-cross-origin"
                     onload="document.getElementById('preview-loader').classList.add('opacity-0')"
-                    class="w-full h-full bg-[#111315] rounded-none sm:rounded-xl border border-[#2a3038] transition-all duration-300 relative z-20" loading="lazy"></iframe>
+                    class="w-full h-full bg-[#141416] rounded-none sm:rounded-2xl border border-[#2c2c30] transition-all duration-300 relative z-20" loading="lazy"></iframe>
         </div>
-        <div class="px-4 py-2 bg-[#181b1f] border-t border-[#2a3038] flex items-center justify-between text-xs font-mono text-slate-400">
-            <span><i class="fas fa-shield-alt text-teal-400 mr-1.5" aria-hidden="true"></i>Sandbox Preview</span>
-            <a id="preview-fallback-link" href="#" target="_blank" rel="noopener noreferrer" class="text-teal-400 hover:underline">{{ ui.fallback_preview }}</a>
+        <div class="px-5 py-2.5 bg-[#1c1c1f] border-t border-[#2c2c30] flex items-center justify-between text-xs font-mono text-neutral-400">
+            <span><i class="fas fa-shield-alt text-neutral-300 mr-1.5" aria-hidden="true"></i>Neutral Sandbox Preview</span>
+            <a id="preview-fallback-link" href="#" target="_blank" rel="noopener noreferrer" class="text-white hover:underline">{{ ui.fallback_preview }}</a>
         </div>
     </div>
 </div>
 
-<!-- MODAL LIGHTBOX -->
-<div id="lightbox-modal" role="dialog" aria-modal="true" aria-labelledby="lightbox-caption" onclick="closeLightbox()" class="fixed inset-0 bg-black/90 hidden items-center justify-center p-4 z-50 cursor-zoom-out">
+<!-- MODAL LIGHTBOX (NEUTRAL) -->
+<div id="lightbox-modal" role="dialog" aria-modal="true" aria-labelledby="lightbox-caption" onclick="closeLightbox()" class="fixed inset-0 bg-black/85 hidden items-center justify-center p-4 z-50 cursor-zoom-out">
     <div class="max-w-3xl w-full text-center relative" onclick="event.stopPropagation()">
-        <button type="button" onclick="closeLightbox()" aria-label="Tutup lightbox" class="absolute -top-11 right-0 w-9 h-9 rounded-lg bg-[#20242a] hover:bg-rose-600 text-white flex items-center justify-center cursor-pointer">
+        <button type="button" onclick="closeLightbox()" aria-label="Tutup lightbox" class="absolute -top-12 right-0 w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer">
             <i class="fas fa-times text-xs" aria-hidden="true"></i>
         </button>
-        <img id="lightbox-img" src="" alt="" class="max-h-[80vh] mx-auto rounded-xl border border-[#2a3038]">
-        <p id="lightbox-caption" class="text-xs font-mono text-slate-300 mt-3"></p>
+        <img id="lightbox-img" src="" alt="" class="max-h-[80vh] mx-auto rounded-2xl border border-[#2c2c30] bg-[#141416]">
+        <p id="lightbox-caption" class="text-xs font-mono text-neutral-300 mt-3"></p>
     </div>
 </div>
 {% endblock %}
@@ -217,8 +219,8 @@ document.querySelectorAll('.showcase-img').forEach(img => {
 document.querySelectorAll('.filter-btn').forEach(btn => {
     btn.addEventListener('click', () => {
         const cat = btn.getAttribute('data-filter');
-        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active', 'font-bold'));
-        btn.classList.add('active', 'font-bold');
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active', 'font-semibold'));
+        btn.classList.add('active', 'font-semibold');
         document.querySelectorAll('.project-card').forEach(card => {
             card.classList.toggle('hidden', cat !== 'all' && card.getAttribute('data-category') !== cat);
         });
@@ -248,8 +250,8 @@ function setPreviewViewport(mode) {
     const iframe = document.getElementById('preview-iframe');
     const d = document.getElementById('btn-vp-desktop'), mb = document.getElementById('btn-vp-mobile');
     iframe.style.maxWidth = mode === 'mobile' ? '390px' : '100%';
-    d.className = mode === 'desktop' ? 'px-2.5 py-1 rounded bg-[#0d9488] text-white font-bold cursor-pointer' : 'px-2.5 py-1 rounded text-slate-400 hover:text-white cursor-pointer';
-    mb.className = mode === 'mobile' ? 'px-2.5 py-1 rounded bg-[#0d9488] text-white font-bold cursor-pointer' : 'px-2.5 py-1 rounded text-slate-400 hover:text-white cursor-pointer';
+    d.className = mode === 'desktop' ? 'px-3.5 py-1 rounded-full bg-white text-black font-semibold cursor-pointer' : 'px-3.5 py-1 rounded-full text-neutral-400 hover:text-white cursor-pointer';
+    mb.className = mode === 'mobile' ? 'px-3.5 py-1 rounded-full bg-white text-black font-semibold cursor-pointer' : 'px-3.5 py-1 rounded-full text-neutral-400 hover:text-white cursor-pointer';
 }
 function openLightbox(src, caption) {
     const img = document.getElementById('lightbox-img'); img.src = src; img.alt = caption;

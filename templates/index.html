@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ user.current_lang }}" data-theme="dark">
+<html lang="{{ user.current_lang }}" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -16,12 +16,12 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <style type="text/theme">
         @theme {
             --font-sans: 'Inter', -apple-system, sans-serif;
-            --font-display: 'Plus Jakarta Sans', -apple-system, sans-serif;
+            --font-display: 'Inter', -apple-system, sans-serif;
             --font-mono: 'JetBrains Mono', monospace;
         }
     </style>
@@ -36,84 +36,84 @@
 
     <script type="application/ld+json">{{ person_jsonld | tojson }}</script>
     <script>
-        const savedTheme = localStorage.getItem('theme') || 'dark';
+        const savedTheme = localStorage.getItem('theme') || 'light';
         document.documentElement.setAttribute('data-theme', savedTheme);
     </script>
 </head>
 <body class="min-h-screen font-sans flex items-center justify-center p-4 sm:p-6 transition-colors duration-200">
     <a href="#main-content" class="skip-link sr-only focus:not-sr-only">{{ 'Langsung ke konten utama' if user.current_lang == 'id' else 'Skip to main content' }}</a>
 
-    <main id="main-content" data-enter class="ds-surface max-w-lg w-full rounded-2xl p-6 sm:p-8 flex flex-col justify-between">
+    <main id="main-content" data-enter class="ds-surface max-w-xl w-full rounded-3xl p-6 sm:p-9 flex flex-col justify-between">
         <div>
             <!-- TOP BAR -->
-            <header class="w-full flex justify-between items-center pb-5 mb-6 border-b ds-divider">
-                <img class="theme-logo h-7 w-auto object-contain opacity-90"
+            <header class="w-full flex justify-between items-center pb-5 mb-7 border-b ds-divider">
+                <img class="theme-logo h-7 w-auto object-contain opacity-95"
                      src="{{ url_for('static', filename='images/logo-daniel-setiawan-white.png') }}"
                      alt="Logo Daniel Setiawan">
 
                 <div class="flex items-center gap-2">
                     <button type="button" onclick="toggleTheme()" aria-label="Ganti tema gelap atau terang"
-                            class="ds-btn-secondary w-10 h-10 rounded-lg flex items-center justify-center cursor-pointer">
+                            class="ds-icon-btn flex items-center justify-center cursor-pointer">
                         <i id="theme-icon" class="fas fa-moon text-xs" aria-hidden="true"></i>
                     </button>
                     <a href="?lang={{ user.switch_lang_code }}" aria-label="{{ user.switch_lang_text }}"
-                       class="ds-btn-secondary px-3 h-10 rounded-lg inline-flex items-center justify-center text-xs font-mono font-bold uppercase">
+                       class="ds-btn-secondary px-4 h-10 inline-flex items-center justify-center text-xs font-mono font-semibold uppercase">
                         {{ user.switch_lang_code }}
                     </a>
                 </div>
             </header>
 
             <!-- HERO PROFILE -->
-            <div class="flex flex-col sm:flex-row items-center sm:items-start gap-5 mb-6 text-center sm:text-left">
-                <div class="w-24 h-24 rounded-2xl overflow-hidden border ds-divider shrink-0">
+            <div class="flex flex-col sm:flex-row items-center sm:items-start gap-5 mb-7 text-center sm:text-left">
+                <div class="w-24 h-24 rounded-3xl overflow-hidden border ds-divider shrink-0">
                     <img class="object-cover object-[50%_28%] w-full h-full"
                          src="{{ url_for('static', filename='images/profile-photo-daniel-setiawan.jpg') }}"
                          alt="Foto profil {{ user.name }}" loading="eager" decoding="sync">
                 </div>
                 <div class="min-w-0">
-                    <h1 class="font-display text-2xl font-extrabold tracking-tight ds-ink">{{ user.name }}</h1>
-                    <p class="ds-accent font-mono text-xs font-semibold uppercase tracking-wider mt-1">{{ user.title }}</p>
-                    <p class="ds-ink-2 text-sm leading-relaxed mt-2.5">{{ user.bio }}</p>
+                    <p class="ds-eyebrow ds-muted mb-1">{{ user.title }}</p>
+                    <h1 class="ds-display text-3xl sm:text-4xl ds-ink">{{ user.name }}</h1>
+                    <p class="ds-ink-2 text-sm font-light leading-relaxed mt-3">{{ user.bio }}</p>
                 </div>
             </div>
 
-            <!-- IMPACT METRICS STRIP -->
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 w-full mb-6" aria-label="{{ 'Ringkasan Dampak Profesional' if user.current_lang == 'id' else 'Professional Impact Highlights' }}">
+            <!-- IMPACT METRICS STRIP (Cream Editorial Block) -->
+            <div class="ds-block-cream grid grid-cols-2 sm:grid-cols-4 gap-3 w-full p-4 mb-7" aria-label="{{ 'Ringkasan Dampak Profesional' if user.current_lang == 'id' else 'Professional Impact Highlights' }}">
                 {% for item in metrics %}
-                <div class="ds-surface-2 rounded-xl px-3 py-2.5 text-center">
-                    <div class="ds-accent font-mono text-sm font-bold">{{ item.value }}</div>
-                    <div class="ds-muted text-[11px] mt-0.5 leading-tight">{{ item.label }}</div>
+                <div class="rounded-2xl bg-white/85 px-3 py-3 text-center">
+                    <div class="text-black font-mono text-sm font-bold">{{ item.value }}</div>
+                    <div class="text-neutral-700 text-[11px] mt-0.5 leading-tight">{{ item.label }}</div>
                 </div>
                 {% endfor %}
             </div>
 
             <!-- TAUTAN UTAMA -->
-            <nav aria-label="Tautan Utama" class="space-y-2.5 w-full text-left">
+            <nav aria-label="Tautan Utama" class="space-y-3 w-full text-left">
                 {% for link in user.links %}
                 <a href="{{ link.url }}" {% if not link.is_internal %} target="_blank" rel="noopener noreferrer" {% endif %}
-                   class="flex items-center justify-between w-full px-4 py-3.5 rounded-xl min-h-[56px] group
-                   {% if link.is_primary %}ds-btn-primary{% else %}ds-card-link{% endif %}">
+                   class="flex items-center justify-between w-full px-5 py-3.5 min-h-[60px] group
+                   {% if link.is_primary %}ds-btn-primary{% else %}ds-card-link rounded-full{% endif %}">
                     <div class="flex items-center gap-3.5 min-w-0">
-                        <div class="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 {% if link.is_primary %}bg-white/15 text-white{% else %}ds-surface-2 ds-accent{% endif %}">
+                        <div class="w-9 h-9 rounded-full flex items-center justify-center shrink-0 {% if link.is_primary %}bg-white/15{% else %}ds-surface-2 ds-ink{% endif %}">
                             <i class="{{ link.icon }} text-sm" aria-hidden="true"></i>
                         </div>
                         <div class="min-w-0">
                             <div class="flex items-center gap-2">
-                                <span class="font-semibold text-sm truncate {% if not link.is_primary %}ds-ink{% endif %}">{{ link.name }}</span>
+                                <span class="font-medium text-sm truncate {% if not link.is_primary %}ds-ink{% endif %}">{{ link.name }}</span>
                                 {% if link.badge %}
-                                <span class="px-2 py-0.5 text-[10px] font-mono font-bold uppercase rounded-md shrink-0 {% if link.is_primary %}bg-white/15 text-white{% else %}ds-tag-accent{% endif %}">
+                                <span class="px-2.5 py-0.5 text-[10px] font-mono font-semibold uppercase rounded-full shrink-0 {% if link.is_primary %}bg-white/20{% else %}ds-tag-accent{% endif %}">
                                     {{ link.badge }}
                                 </span>
                                 {% endif %}
                             </div>
                             {% if link.subtext %}
-                            <p class="text-xs truncate mt-0.5 {% if link.is_primary %}text-white/85{% else %}ds-muted{% endif %}">
+                            <p class="text-xs font-light truncate mt-0.5 {% if link.is_primary %}opacity-80{% else %}ds-muted{% endif %}">
                                 {{ link.subtext }}
                             </p>
                             {% endif %}
                         </div>
                     </div>
-                    <i class="fas fa-arrow-right text-xs shrink-0 ml-3 {% if link.is_primary %}text-white/85{% else %}ds-muted group-hover:text-[var(--accent-ink)]{% endif %} transition-colors" aria-hidden="true"></i>
+                    <i class="fas fa-arrow-right text-xs shrink-0 ml-3 {% if link.is_primary %}opacity-85{% else %}ds-muted group-hover:text-[var(--ink)]{% endif %} transition-colors" aria-hidden="true"></i>
                 </a>
                 {% endfor %}
             </nav>

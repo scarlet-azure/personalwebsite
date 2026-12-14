@@ -2096,11 +2096,11 @@ AI_NOTE_TOPIC_POOL = [
 
 def _generate_ai_note_payload(topic, category="Engineering"):
     """Panggil Gemini REST API (x-goog-api-key header) dan kembalikan draft bilingual terstruktur."""
-    api_key = os.getenv("GEMINI_API_KEY", "").strip()
+    api_key = os.getenv("GEMINI_API_KEY", "").strip().strip('"').strip("'")
     if not api_key:
         return None, "GEMINI_API_KEY belum dikonfigurasi di .env.", 503
 
-    model = os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip() or "gemini-2.5-flash"
+    model = os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip().strip('"').strip("'") or "gemini-2.5-flash"
     safe_topic = clean_text(topic, max_len=200)
     safe_category = clean_text(category or "Engineering", max_len=50) or "Engineering"
     if not safe_topic:
@@ -2128,7 +2128,7 @@ def _generate_ai_note_payload(topic, category="Engineering"):
         "generationConfig": {
             "responseMimeType": "application/json",
             "temperature": 0.6,
-            "maxOutputTokens": 2048,
+            "maxOutputTokens": 4096,
         },
     }
 
@@ -2137,15 +2137,23 @@ def _generate_ai_note_payload(topic, category="Engineering"):
             url,
             headers={"x-goog-api-key": api_key, "Content-Type": "application/json"},
             json=body,
-            timeout=25,
+            timeout=35,
         )
     except Exception:
         app.logger.exception("Gagal menghubungi Gemini API untuk AI Note.")
         return None, "Gagal menghubungi Gemini API (timeout atau gangguan jaringan).", 502
 
     if resp.status_code != 200:
-        app.logger.warning("Gemini API returned HTTP %s", resp.status_code)
-        return None, f"Gemini API mengembalikan status {resp.status_code}.", 502
+        err_detail = ""
+        try:
+            err_detail = clean_text(resp.json().get("error", {}).get("message", ""), max_len=180)
+        except Exception:
+            pass
+        app.logger.warning("Gemini API returned HTTP %s: %s", resp.status_code, err_detail)
+        msg = f"Gemini API mengembalikan status {resp.status_code}"
+        if err_detail:
+            msg = f"{msg}: {err_detail}"
+        return None, msg, 502
 
     try:
         data = resp.json()

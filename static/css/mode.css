@@ -1,56 +1,108 @@
 /* ==========================================================================
-   DANIEL SETIAWAN — INDUSTRIAL INK & WARM PAPER DESIGN SYSTEM
-   Zero violet/lavender AI slop, zero neon glow, single token system.
+   DANIEL SETIAWAN — FIGMA EDITORIAL DESIGN SYSTEM (DESIGN.md)
+   Monochrome black/white frame + hand-cut pastel color blocks + neutral demo stage.
    ========================================================================== */
 
-:root {
-    --bg: #0f1115;
-    --sidebar-bg: #0b0d10;
-    --surface: #171a21;
-    --surface-2: #222732;
-    --border: #2f3644;
-    --border-strong: #465066;
-    --ink: #f8fafc;
-    --ink-2: #d6dde6;
-    --muted: #9aa6b5;
-    --accent: #0d9488;
-    --accent-hover: #14b8a6;
-    --accent-ink: #2dd4bf;
-    --accent-soft: rgba(13, 148, 136, 0.16);
-    --accent-border: rgba(45, 212, 191, 0.34);
-    --surface-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
-    --danger-bg: rgba(225, 29, 72, 0.15);
-    --danger-ink: #fda4af;
-    --ok-bg: rgba(16, 185, 129, 0.15);
-    --ok-ink: #6ee7b7;
-}
-
+:root,
 html[data-theme="light"] {
-    --bg: #f0eee8;
+    /* Core Monochrome Canvas & Ink (DESIGN.md) */
+    --bg: #ffffff;
     --sidebar-bg: #ffffff;
     --surface: #ffffff;
-    --surface-2: #e7e4dc;
-    --border: #cfc9bc;
-    --border-strong: #9e9789;
-    --ink: #0f1419;
-    --ink-2: #27303a;
-    --muted: #4b5563;
-    --accent: #0f766e;
-    --accent-hover: #115e59;
-    --accent-ink: #0f766e;
-    --accent-soft: rgba(15, 118, 110, 0.11);
-    --accent-border: rgba(15, 118, 110, 0.34);
-    --surface-shadow: 0 2px 8px rgba(15, 20, 25, 0.06);
+    --surface-2: #f7f7f5;
+    --border: #e6e6e6;
+    --border-strong: #d4d4d4;
+    --hairline-soft: #f1f1f1;
+    --ink: #000000;
+    --ink-2: #1f1f1f;
+    --muted: #525252;
+
+    /* Primary & Accent (Monochrome Core) */
+    --accent: #000000;
+    --accent-hover: #262626;
+    --accent-ink: #000000;
+    --accent-on: #ffffff;
+    --accent-soft: #f7f7f5;
+    --accent-border: #000000;
+
+    /* Pastel Color-Block Sections (DESIGN.md) */
+    --block-lime: #dceeb1;
+    --block-lilac: #c5b0f4;
+    --block-cream: #f4ecd6;
+    --block-pink: #efd4d4;
+    --block-mint: #c8e6cd;
+    --block-coral: #f3c9b6;
+    --block-navy: #1f1d3d;
+    --block-ink: #000000;
+
+    /* Neutral Stage for Three.js / Canvas / Live Demo Previews */
+    --demo-stage-bg: #f5f5f4;
+    --demo-stage-border: #e5e5e5;
+    --demo-chrome-bg: #141416;
+    --demo-chrome-bar: #1c1c1f;
+    --demo-chrome-border: #2c2c30;
+
+    /* Semantic & Elevation */
+    --surface-shadow: none;
+    --hover-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
     --danger-bg: #ffe4e6;
     --danger-ink: #be123c;
-    --ok-bg: #d1fae5;
-    --ok-ink: #065f46;
+    --ok-bg: #dcfce7;
+    --ok-ink: #166534;
+    --semantic-success: #1ea64a;
 }
 
-/* Base surfaces & typography */
+html[data-theme="dark"] {
+    --bg: #0c0c0e;
+    --sidebar-bg: #0c0c0e;
+    --surface: #141417;
+    --surface-2: #1c1c20;
+    --border: #2a2a30;
+    --border-strong: #3f3f46;
+    --hairline-soft: #222227;
+    --ink: #ffffff;
+    --ink-2: #e4e4e7;
+    --muted: #a1a1aa;
+
+    --accent: #ffffff;
+    --accent-hover: #e4e4e7;
+    --accent-ink: #ffffff;
+    --accent-on: #000000;
+    --accent-soft: #1c1c20;
+    --accent-border: #52525b;
+
+    /* Pastel blocks keep crisp dark ink on signature panels, slightly toned for dark mode */
+    --block-lime: #d3e5a6;
+    --block-lilac: #bba5eb;
+    --block-cream: #ece3cc;
+    --block-pink: #e6c9c9;
+    --block-mint: #beddc3;
+    --block-coral: #e9bea9;
+    --block-navy: #1f1d3d;
+    --block-ink: #000000;
+
+    /* Neutral Stage for Three.js / Canvas / Live Demo Previews */
+    --demo-stage-bg: #141416;
+    --demo-stage-border: #2c2c30;
+    --demo-chrome-bg: #101012;
+    --demo-chrome-bar: #18181b;
+    --demo-chrome-border: #2c2c30;
+
+    --surface-shadow: none;
+    --hover-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    --danger-bg: rgba(225, 29, 72, 0.18);
+    --danger-ink: #fda4af;
+    --ok-bg: rgba(30, 166, 74, 0.18);
+    --ok-ink: #86efac;
+    --semantic-success: #1ea64a;
+}
+
+/* Base Surfaces & Typography (DESIGN.md kern + variable Inter voice) */
 body {
     background-color: var(--bg);
     color: var(--ink);
+    font-feature-settings: "kern" 1;
+    -webkit-font-smoothing: antialiased;
 }
 
 .ds-sidebar {
@@ -78,18 +130,81 @@ body {
 .ds-muted { color: var(--muted); }
 .ds-accent { color: var(--accent-ink); }
 
-/* Primary & Secondary Buttons — single consistent system */
+/* Editorial Display Typography Helpers (DESIGN.md) */
+.ds-display {
+    font-family: var(--font-sans);
+    font-weight: 400;
+    letter-spacing: -0.03em;
+    line-height: 1.08;
+}
+
+.ds-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+/* Hand-Cut Pastel Color-Block Sections (DESIGN.md) */
+.ds-block-lime,
+.ds-block-cream,
+.ds-block-mint,
+.ds-block-coral,
+.ds-block-lilac {
+    color: var(--block-ink);
+    border-radius: 24px;
+}
+
+.ds-block-lime  { background-color: var(--block-lime); }
+.ds-block-cream { background-color: var(--block-cream); }
+.ds-block-mint  { background-color: var(--block-mint); }
+.ds-block-coral { background-color: var(--block-coral); }
+.ds-block-lilac { background-color: var(--block-lilac); }
+
+.ds-block-navy {
+    background-color: var(--block-navy);
+    color: #ffffff;
+    border-radius: 24px;
+}
+
+/* Inside pastel color blocks, force crisp black ink on light-paper labels/headings */
+.ds-block-lime .ds-block-title,
+.ds-block-cream .ds-block-title,
+.ds-block-mint .ds-block-title,
+.ds-block-coral .ds-block-title,
+.ds-block-lilac .ds-block-title {
+    color: #000000;
+}
+
+.ds-block-lime .ds-block-sub,
+.ds-block-cream .ds-block-sub,
+.ds-block-mint .ds-block-sub,
+.ds-block-coral .ds-block-sub,
+.ds-block-lilac .ds-block-sub {
+    color: #262626;
+}
+
+/* Strictly Neutral Demo Stage for Three.js / Canvas / WebGL Previews */
+.ds-demo-stage {
+    background-color: var(--demo-stage-bg);
+    border: 1px solid var(--demo-stage-border);
+    color: var(--ink);
+}
+
+/* Pill Buttons — DESIGN.md: Pill is the only button shape */
 .ds-btn-primary,
 .ds-btn-primary span,
 .ds-btn-primary p,
 .ds-btn-primary i {
-    color: #ffffff;
+    color: var(--accent-on);
 }
 
 .ds-btn-primary {
     background-color: var(--accent);
-    border: 1px solid transparent;
-    transition: background-color 160ms ease, transform 160ms ease;
+    border: 1px solid var(--accent);
+    border-radius: 9999px;
+    transition: background-color 150ms ease, transform 150ms ease;
 }
 
 .ds-btn-primary:hover {
@@ -102,15 +217,16 @@ body {
 }
 
 .ds-btn-secondary {
-    background-color: var(--surface-2);
+    background-color: var(--surface);
     color: var(--ink);
-    border: 1px solid var(--border);
-    transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease;
+    border: 1px solid var(--border-strong);
+    border-radius: 9999px;
+    transition: background-color 150ms ease, border-color 150ms ease, transform 150ms ease;
 }
 
 .ds-btn-secondary:hover {
-    border-color: var(--accent-border);
-    color: var(--accent-ink);
+    background-color: var(--surface-2);
+    border-color: var(--ink);
     transform: translateY(-1px);
 }
 
@@ -118,16 +234,32 @@ body {
     transform: scale(0.985);
 }
 
-/* Linked cards & image micro-interactions (taste-skill rule 5) */
+/* Circular 40px Icon Button (DESIGN.md button-icon-circular) */
+.ds-icon-btn {
+    background-color: var(--surface-2);
+    color: var(--ink);
+    border: 1px solid var(--border);
+    border-radius: 9999px;
+    width: 40px;
+    height: 40px;
+    transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.ds-icon-btn:hover {
+    border-color: var(--ink);
+}
+
+/* Cards & Image Micro-Interactions (Hairline Flat + Soft Hover) */
 .ds-card-link {
     background-color: var(--surface);
     border: 1px solid var(--border);
-    transition: transform 180ms ease, border-color 180ms ease, background-color 180ms ease;
+    transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
 }
 
 .ds-card-link:hover {
     transform: translateY(-2px);
-    border-color: var(--accent-border);
+    border-color: var(--ink);
+    box-shadow: var(--hover-shadow);
 }
 
 .ds-photo-zoom {
@@ -138,77 +270,90 @@ body {
     transform: scale(1.025);
 }
 
-/* Pills & Tags */
+/* Pills & Tags (Monochrome Hairline Taxonomy) */
 .ds-tag {
     background-color: var(--surface-2);
     color: var(--ink-2);
     border: 1px solid var(--border);
+    border-radius: 9999px;
 }
 
 .ds-tag-accent {
-    background-color: var(--accent-soft);
-    color: var(--accent-ink);
-    border: 1px solid var(--accent-border);
+    background-color: var(--surface-2);
+    color: var(--ink);
+    border: 1px solid var(--border-strong);
+    border-radius: 9999px;
 }
 
-/* Filter buttons */
+/* Filter Pill Tabs (DESIGN.md pricing-tab-default / pricing-tab-selected) */
 .filter-btn {
     background-color: var(--surface);
-    color: var(--ink-2);
-    border: 1px solid var(--border);
+    color: var(--ink);
+    border: 1px solid var(--border-strong);
+    border-radius: 9999px;
     transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
 }
 
 .filter-btn:hover {
-    border-color: var(--accent-border);
-    color: var(--accent-ink);
+    border-color: var(--ink);
 }
 
 .filter-btn.active {
     background-color: var(--accent);
-    color: #ffffff;
+    color: var(--accent-on);
     border-color: var(--accent);
 }
 
-/* Form inputs */
+/* Form Inputs (DESIGN.md text-input: 8px radius, hairline border, canvas fill) */
 .ds-input {
-    background-color: var(--bg);
+    background-color: var(--surface);
     color: var(--ink);
     border: 1px solid var(--border-strong);
+    border-radius: 8px;
     transition: border-color 150ms ease, box-shadow 150ms ease;
 }
 
 .ds-input:focus {
     outline: none;
-    border-color: var(--accent);
-    box-shadow: 0 0 0 2px var(--accent-soft);
+    border-color: var(--ink);
+    box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.12);
 }
 
+html[data-theme="dark"] .ds-input:focus {
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.18);
+}
+
+/* Editorial Callout (Lilac / Lime block vibe) */
 .ds-callout {
-    background-color: var(--accent-soft);
-    border: 1px solid var(--accent-border);
-    color: var(--ink);
+    background-color: var(--block-lilac);
+    border: 1px solid transparent;
+    color: #000000;
 }
 
-/* Navigation active state */
+.ds-callout .ds-accent,
+.ds-callout .ds-ink-2 {
+    color: #000000;
+}
+
+/* Navigation Active State (Monochrome Pill / Editorial Marker) */
 .ds-nav-link {
     color: var(--muted);
     transition: color 150ms ease;
 }
 
 .ds-nav-link:hover {
-    color: var(--accent-ink);
+    color: var(--ink);
 }
 
 .ds-nav-active {
-    color: var(--accent-ink);
-    background-color: var(--accent-soft);
-    border-color: var(--accent);
+    color: var(--ink);
+    background-color: var(--surface-2);
+    border-color: var(--ink);
 }
 
-/* Logo invert on light paper */
+/* Logo invert on light canvas */
 html[data-theme="light"] .theme-logo {
-    filter: invert(1) brightness(0.14);
+    filter: invert(1) brightness(0.08);
 }
 
 /* Hero single clean entrance (respects reduced motion) */
@@ -218,7 +363,7 @@ html[data-theme="light"] .theme-logo {
 }
 
 [data-enter] {
-    animation: ds-enter 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: ds-enter 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -234,11 +379,11 @@ html[data-theme="light"] .theme-logo {
     top: 0;
     z-index: 100;
     padding: 0.75rem 1.25rem;
-    background: var(--accent);
+    background: #000000;
     color: #ffffff;
-    font-weight: 700;
+    font-weight: 600;
     font-size: 0.75rem;
-    border-radius: 0 0 0.5rem 0;
+    border-radius: 0 0 0.75rem 0;
 }
 
 .skip-link:focus {
@@ -256,7 +401,7 @@ html[data-theme="light"] .theme-logo {
 
     html, body, main {
         background: #ffffff !important;
-        color: #141619 !important;
+        color: #000000 !important;
         min-height: auto !important;
         padding: 0 !important;
         margin: 0 !important;
@@ -268,15 +413,16 @@ html[data-theme="light"] .theme-logo {
         display: none !important;
     }
 
-    .ds-surface, .ds-surface-2, .ds-callout {
+    .ds-surface, .ds-surface-2, .ds-callout,
+    .ds-block-lime, .ds-block-cream, .ds-block-mint, .ds-block-coral, .ds-block-lilac {
         background: #ffffff !important;
-        border: 1px solid #d1d5db !important;
+        border: 1px solid #d4d4d4 !important;
         box-shadow: none !important;
     }
 
-    .ds-ink, h1, h2, h3, h4 { color: #141619 !important; }
-    .ds-ink-2, .ds-muted, p, span, a { color: #343a40 !important; }
-    .ds-accent { color: #0f766e !important; }
+    .ds-ink, h1, h2, h3, h4 { color: #000000 !important; }
+    .ds-ink-2, .ds-muted, p, span, a { color: #262626 !important; }
+    .ds-accent { color: #000000 !important; }
 
     article, section, .ds-surface {
         break-inside: avoid;
