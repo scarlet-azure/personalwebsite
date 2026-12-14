@@ -979,6 +979,94 @@ class PortfolioSecurityAndQATestCase(unittest.TestCase):
 
         self.app.config["TURNSTILE_ENABLED"] = False
 
+    # ==================== 12. AUTO AI NOTES (ADMIN UI + CLI CRON) ====================
+    def test_ai_note_generator_admin_and_cli(self):
+        from unittest.mock import MagicMock
+
+        # 1. Unauthenticated: tanpa CSRF -> 403; dengan CSRF -> redirect 302 ke login
+        r_unauth_nocsrf = self.client.post("/admin/note/generate", json={"topic": "Test"})
+        self.assertEqual(r_unauth_nocsrf.status_code, 403)
+        pub_csrf = self._extract_csrf(self.client.get("/admin/login").data)
+        r_unauth = self.client.post(
+            "/admin/note/generate",
+            headers={"X-CSRFToken": pub_csrf},
+            json={"topic": "Test"},
+        )
+        self.assertEqual(r_unauth.status_code, 302)
+
+        self._login_admin()
+        dash = self.client.get("/admin/dashboard")
+        csrf = self._extract_csrf(dash.data)
+
+        # 2. Tanpa CSRF -> 403
+        r_no_csrf = self.client.post("/admin/note/generate", json={"topic": "Test"})
+        self.assertEqual(r_no_csrf.status_code, 403)
+
+        # 3. Topik kosong -> 400
+        r_empty = self.client.post(
+            "/admin/note/generate",
+            headers={"X-CSRFToken": csrf},
+            json={"topic": "   "},
+        )
+        self.assertEqual(r_empty.status_code, 400)
+
+        # 4. GEMINI_API_KEY kosong -> 503
+        with patch.dict(os.environ, {"GEMINI_API_KEY": ""}, clear=False):
+            r_nokey = self.client.post(
+                "/admin/note/generate",
+                headers={"X-CSRFToken": csrf},
+                json={"topic": "QC Warna CMYK"},
+            )
+            self.assertEqual(r_nokey.status_code, 503)
+
+        # 5. Mock Gemini API sukses -> 200 + API key dikirim via header x-goog-api-key (bukan URL)
+        fake_ai_json = (
+            '{"title_id":"QC Warna CMYK","title_en":"CMYK Color QC",'
+            '"summary_id":"Ringkasan ID","summary_en":"Summary EN",'
+            '"content_id":"## Langkah\\n- Cek profil ICC","content_en":"## Steps\\n- Check ICC profile"}'
+        )
+        fake_resp = MagicMock()
+        fake_resp.status_code = 200
+        fake_resp.json.return_value = {
+            "candidates": [{"content": {"parts": [{"text": fake_ai_json}]}}]
+        }
+
+        with patch.dict(os.environ, {"GEMINI_API_KEY": "test-gemini-key"}, clear=False):
+            with patch("app.requests.post", return_value=fake_resp) as mock_post:
+                r_ok = self.client.post(
+                    "/admin/note/generate",
+                    headers={"X-CSRFToken": csrf},
+                    json={"topic": "QC Warna CMYK", "category": "Operations"},
+                )
+                self.assertEqual(r_ok.status_code, 200)
+                body = r_ok.get_json()
+                self.assertEqual(body["status"], "success")
+                self.assertEqual(body["data"]["title_id"], "QC Warna CMYK")
+                self.assertEqual(body["data"]["title_en"], "CMYK Color QC")
+                self.assertEqual(body["data"]["category"], "Operations")
+                called_url = mock_post.call_args.args[0]
+                called_headers = mock_post.call_args.kwargs["headers"]
+                self.assertNotIn("test-gemini-key", called_url)
+                self.assertEqual(called_headers.get("x-goog-api-key"), "test-gemini-key")
+
+            # 6. CLI generate-ai-note (default Draft) & --publish (auto-topic pool)
+            runner = self.app.test_cli_runner()
+            with patch("app.requests.post", return_value=fake_resp):
+                res_draft = runner.invoke(args=["generate-ai-note", "--topic", "QC Warna CMYK"])
+                self.assertEqual(res_draft.exit_code, 0, res_draft.output)
+                self.assertIn("OK [DRAFT]", res_draft.output)
+
+                res_pub = runner.invoke(args=["generate-ai-note", "--publish"])
+                self.assertEqual(res_pub.exit_code, 0, res_pub.output)
+                self.assertIn("OK [PUBLISHED]", res_pub.output)
+
+            import app as app_mod
+            with self.app.app_context():
+                draft_post = app_mod.NotePost.query.filter_by(is_published=False).first()
+                pub_post = app_mod.NotePost.query.filter_by(is_published=True, title_id="QC Warna CMYK").first()
+                self.assertIsNotNone(draft_post)
+                self.assertIsNotNone(pub_post)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -1,5 +1,6 @@
 import hmac
 import ipaddress
+import json
 import logging
 import os
 import re
@@ -11,6 +12,7 @@ from datetime import datetime, timedelta
 from urllib.parse import urlparse
 from zoneinfo import ZoneInfo
 
+import click
 import requests
 from dotenv import load_dotenv
 from flask import (
@@ -2077,6 +2079,123 @@ def delete_note(id):
     return _delete_record(NotePost, id, "Artikel berhasil dihapus!")
 
 
+# ==================== AUTO AI NOTES (GEMINI REST API — ZERO EXTRA DEPS) ====================
+AI_NOTE_TOPIC_POOL = [
+    ("Operations", "Mengurangi Waste Produksi Stiker Vinyl dengan Standardisasi File Pre-Press"),
+    ("Operations", "Checklist Quality Control Warna CMYK Sebelum Naik Mesin Cetak Offset & Digital"),
+    ("Data Analytics", "Membangun KPI Dashboard Produksi Harian Tanpa Software ERP Mahal"),
+    ("Data Analytics", "Cara Membaca Tren Repeat Order dan Margin Klien Percetakan dengan SQL & Python"),
+    ("Engineering", "Menjalankan 4 Web App Flask, FastAPI & Next.js di Satu VPS Tanpa Saling Mengganggu"),
+    ("Engineering", "Kenapa SQLite + Gunicorn Cukup untuk Personal Website dan Kapan Harus Migrasi"),
+    ("AI", "Automasi Estimasi Harga Cetak & Rekap Order Menggunakan LLM Tanpa Mengorbankan Akurasi"),
+    ("AI", "Guardrail Praktis Saat Memakai AI untuk Konten dan Operasional Bisnis Kecil"),
+    ("Operations", "Menjaga On-Time Delivery 98% di Lini Produksi Custom Order dengan Lead Time Ketat"),
+    ("Engineering", "Hardening Dasar Aplikasi Web Python di Produksi: CSRF, Rate Limit, dan Upload Scan"),
+]
+
+
+def _generate_ai_note_payload(topic, category="Engineering"):
+    """Panggil Gemini REST API (x-goog-api-key header) dan kembalikan draft bilingual terstruktur."""
+    api_key = os.getenv("GEMINI_API_KEY", "").strip()
+    if not api_key:
+        return None, "GEMINI_API_KEY belum dikonfigurasi di .env.", 503
+
+    model = os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip() or "gemini-2.5-flash"
+    safe_topic = clean_text(topic, max_len=200)
+    safe_category = clean_text(category or "Engineering", max_len=50) or "Engineering"
+    if not safe_topic:
+        return None, "Topik artikel wajib diisi.", 400
+
+    prompt = (
+        "Kamu adalah asisten editorial untuk Daniel Setiawan, General Manager percetakan & pengembang web/AI.\n"
+        f"Kategori: {safe_category}\n"
+        f"Topik: {safe_topic}\n\n"
+        "Tulis catatan praktis bilingual (Bahasa Indonesia & English) yang lugas, konkret, dan bisa langsung diterapkan.\n"
+        "Aturan gaya bahasa:\n"
+        "- Gunakan kalimat pendek, aktif, dan berbasis pengalaman operasional/engineering nyata.\n"
+        "- DILARANG memakai klise AI seperti: delve, synergistic, game-changer, realm, unlock, elevate, landscape, "
+        "'di era digital saat ini', atau pembukaan bertele-tele.\n"
+        "- Format content_id dan content_en dalam Markdown (gunakan ## heading, bullet list '-', dan contoh langkah atau kode singkat).\n"
+        "- Panjang masing-masing konten sekitar 250-450 kata.\n\n"
+        "Kembalikan HANYA objek JSON valid dengan tepat 6 key:\n"
+        '{"title_id": "...", "title_en": "...", "summary_id": "...", "summary_en": "...", '
+        '"content_id": "...", "content_en": "..."}'
+    )
+
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+    body = {
+        "contents": [{"parts": [{"text": prompt}]}],
+        "generationConfig": {
+            "responseMimeType": "application/json",
+            "temperature": 0.6,
+            "maxOutputTokens": 2048,
+        },
+    }
+
+    try:
+        resp = requests.post(
+            url,
+            headers={"x-goog-api-key": api_key, "Content-Type": "application/json"},
+            json=body,
+            timeout=25,
+        )
+    except Exception:
+        app.logger.exception("Gagal menghubungi Gemini API untuk AI Note.")
+        return None, "Gagal menghubungi Gemini API (timeout atau gangguan jaringan).", 502
+
+    if resp.status_code != 200:
+        app.logger.warning("Gemini API returned HTTP %s", resp.status_code)
+        return None, f"Gemini API mengembalikan status {resp.status_code}.", 502
+
+    try:
+        data = resp.json()
+        raw_text = data["candidates"][0]["content"]["parts"][0]["text"].strip()
+        if raw_text.startswith("```"):
+            raw_text = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw_text, flags=re.DOTALL).strip()
+        parsed = json.loads(raw_text)
+    except Exception:
+        app.logger.warning("Gagal mem-parsing respons JSON dari Gemini API.")
+        return None, "Respons AI tidak valid JSON. Coba ulangi.", 502
+
+    if not isinstance(parsed, dict):
+        return None, "Format respons AI tidak sesuai.", 502
+
+    payload = {
+        "category": safe_category,
+        "title_id": clean_text(parsed.get("title_id"), max_len=160),
+        "title_en": clean_text(parsed.get("title_en"), max_len=160),
+        "summary_id": clean_text(parsed.get("summary_id"), max_len=320),
+        "summary_en": clean_text(parsed.get("summary_en"), max_len=320),
+        "content_id": clean_text(parsed.get("content_id"), max_len=20000, allow_newlines=True),
+        "content_en": clean_text(parsed.get("content_en"), max_len=20000, allow_newlines=True),
+    }
+    if not all(payload[k] for k in ("title_id", "title_en", "summary_id", "summary_en", "content_id", "content_en")):
+        return None, "Draft AI tidak lengkap. Coba ulangi dengan topik yang lebih spesifik.", 502
+
+    return payload, None, 200
+
+
+@app.route("/admin/note/generate", methods=["POST"])
+@login_required
+def generate_ai_note():
+    client_ip = get_client_ip()
+    if is_rate_limited("ai_note_gen", client_ip, limit=10, window_seconds=3600):
+        return jsonify({"status": "error", "message": "Batas generate AI tercapai (10/jam). Coba lagi nanti."}), 429
+
+    req_data = request.get_json(silent=True) or request.form
+    topic = clean_text(req_data.get("topic"), max_len=200)
+    category = clean_text(req_data.get("category") or "Engineering", max_len=50) or "Engineering"
+    if not topic:
+        return jsonify({"status": "error", "message": "Masukkan topik terlebih dahulu."}), 400
+
+    record_rate_limit("ai_note_gen", client_ip)
+    payload, err, status_code = _generate_ai_note_payload(topic, category)
+    if err:
+        return jsonify({"status": "error", "message": err}), status_code
+
+    return jsonify({"status": "success", "data": payload, "message": "Draft AI berhasil dibuat. Silakan review sebelum publikasi."}), 200
+
+
 @app.route("/admin/showcase/web/delete/<int:id>", methods=["POST"])
 @login_required
 def delete_web_project(id):
@@ -2807,6 +2926,57 @@ def cli_reset_admin_password():
     admin.password_hash = generate_password_hash(new_pw)
     db.session.commit()
     print(f"Berhasil! Password untuk '{username}' telah diperbarui.")
+
+
+@app.cli.command("generate-ai-note")
+@click.option("--topic", default="", help="Topik artikel (kosongkan untuk ambil otomatis dari pool).")
+@click.option("--category", default="", help="Kategori artikel (default mengikuti topik).")
+@click.option("--publish", is_flag=True, default=False, help="Langsung publikasikan (default: simpan sebagai Draft).")
+def cli_generate_ai_note(topic, category, publish):
+    """Generate artikel Notes bilingual otomatis via Gemini API (untuk cron / CLI)."""
+    chosen_topic = clean_text(topic, max_len=200)
+    chosen_category = clean_text(category, max_len=50)
+
+    if not chosen_topic:
+        existing_titles = {
+            (row[0] or "").strip().lower()
+            for row in NotePost.query.with_entities(NotePost.title_id).all()
+        }
+        existing_slugs = {
+            (row[0] or "").strip().lower()
+            for row in NotePost.query.with_entities(NotePost.slug).all()
+        }
+        for pool_cat, pool_topic in AI_NOTE_TOPIC_POOL:
+            candidate_slug = slugify(pool_topic)
+            if pool_topic.lower() not in existing_titles and candidate_slug not in existing_slugs:
+                chosen_topic = pool_topic
+                chosen_category = chosen_category or pool_cat
+                break
+        if not chosen_topic:
+            click.echo("Semua topik di AI_NOTE_TOPIC_POOL sudah terpakai. Jalankan dengan --topic '...'.")
+            raise SystemExit(1)
+
+    chosen_category = chosen_category or "Engineering"
+    payload, err, _ = _generate_ai_note_payload(chosen_topic, chosen_category)
+    if err:
+        click.echo(f"Error: {err}", err=True)
+        raise SystemExit(1)
+
+    note = NotePost(
+        slug=generate_unique_slug(NotePost, payload["title_en"] or payload["title_id"]),
+        category=payload["category"],
+        title_id=payload["title_id"],
+        title_en=payload["title_en"],
+        summary_id=payload["summary_id"],
+        summary_en=payload["summary_en"],
+        content_id=payload["content_id"],
+        content_en=payload["content_en"],
+        is_published=bool(publish),
+    )
+    db.session.add(note)
+    db.session.commit()
+    status_label = "PUBLISHED" if note.is_published else "DRAFT"
+    click.echo(f"OK [{status_label}] id={note.id} slug={note.slug} title={note.title_id}")
 
 
 if __name__ == "__main__":

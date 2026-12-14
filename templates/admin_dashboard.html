@@ -720,6 +720,14 @@
                 <h3 id="modal-note-heading" class="font-display text-sm font-bold uppercase tracking-wider text-white">Kelola Artikel Notes</h3>
                 <button type="button" onclick="closeModal('note')" aria-label="Tutup modal" class="text-slate-400 hover:text-white font-mono text-lg cursor-pointer">&times;</button>
             </div>
+            <div class="mb-4 p-3.5 rounded-xl border border-teal-500/30 bg-teal-950/20">
+                <label for="ai-note-topic" class="block text-teal-300 mb-1.5 font-mono uppercase font-bold text-[10px]">Draft Cepat dengan AI (Gemini)</label>
+                <div class="flex flex-col sm:flex-row gap-2">
+                    <input type="text" id="ai-note-topic" maxlength="200" placeholder="Contoh: Cara menekan waste produksi stiker vinyl di lini cetak" class="bg-[#0b0f19] border border-slate-700 rounded-xl px-3.5 py-2 min-h-[40px] text-xs text-slate-100 flex-1 focus:outline-none focus:ring-2 focus:ring-teal-500">
+                    <button type="button" id="btn-ai-note-gen" onclick="generateAiNoteDraft()" class="px-4 py-2 min-h-[40px] bg-teal-600 hover:bg-teal-500 text-white text-xs font-mono font-bold rounded-xl shrink-0 cursor-pointer transition-colors">Generate Draft AI</button>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-1.5">Mengisi judul, ringkasan, dan konten Markdown ID/EN otomatis sebagai Draft agar bisa Anda tinjau sebelum dipublikasikan.</p>
+            </div>
             <form id="form-note" onsubmit="submitForm(event, 'note')" class="space-y-4 text-xs font-sans">
                 <input type="hidden" name="id" id="field-note-id">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1297,6 +1305,51 @@
                     showToast(resData.body.message || "Gagal membersihkan log.", "error");
                 }
             }).catch(() => showToast("Gagal menghubungi server.", "error"));
+        }
+
+        function generateAiNoteDraft() {
+            const topicInput = document.getElementById('ai-note-topic');
+            const btn = document.getElementById('btn-ai-note-gen');
+            const topic = (topicInput.value || '').trim();
+            const category = (document.getElementById('field-note-cat').value || 'Engineering').trim();
+
+            if (!topic) {
+                showToast("Masukkan topik artikel terlebih dahulu.", "error");
+                topicInput.focus();
+                return;
+            }
+
+            const origText = btn.textContent;
+            btn.disabled = true;
+            btn.textContent = "Membuat draft...";
+
+            fetch('/admin/note/generate', {
+                method: 'POST',
+                headers: csrfHeaders({ 'Content-Type': 'application/json' }),
+                body: JSON.stringify({ topic, category })
+            })
+            .then(res => res.json().then(data => ({ status: res.status, body: data })))
+            .then(({ status, body }) => {
+                if (status === 200 && body.status === 'success' && body.data) {
+                    const d = body.data;
+                    document.getElementById('field-note-cat').value = d.category || category;
+                    document.getElementById('field-note-title-id').value = d.title_id || '';
+                    document.getElementById('field-note-title-en').value = d.title_en || '';
+                    document.getElementById('field-note-sum-id').value = d.summary_id || '';
+                    document.getElementById('field-note-sum-en').value = d.summary_en || '';
+                    document.getElementById('field-note-content-id').value = d.content_id || '';
+                    document.getElementById('field-note-content-en').value = d.content_en || '';
+                    document.getElementById('field-note-published').checked = false;
+                    showToast(body.message || "Draft AI berhasil dibuat.");
+                } else {
+                    showToast(body.message || "Gagal membuat draft AI.", "error");
+                }
+            })
+            .catch(() => showToast("Gagal menghubungi server.", "error"))
+            .finally(() => {
+                btn.disabled = false;
+                btn.textContent = origText;
+            });
         }
 
         document.addEventListener('keydown', function(e) {
