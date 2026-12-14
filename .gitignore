@@ -26,3 +26,4 @@ static/uploads/*
 # OS & Editor Artifacts
 .DS_Store
 Thumbs.db
+.agents/
