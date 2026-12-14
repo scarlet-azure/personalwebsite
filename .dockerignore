@@ -19,3 +19,4 @@ tests/
 deploy/
 .DS_Store
 Thumbs.db
+.agents/
